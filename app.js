@@ -166,7 +166,7 @@ function ecranListe() {
         <a class="carte" href="#/recette/${encodeURIComponent(r.id)}">
           <div class="emoji">${esc(r.emoji || "🍹")}</div>
           <div>
-            <div class="titre">${esc(r.nom)}</div>
+            <div class="titre">${esc(r.nom)}${r.etiquettes && Object.keys(r.etiquettes).length ? ` <span title="Étiquettes">🏷️</span>` : ""}</div>
             <div class="meta">${esc(r.rhum?.nom || "")}${r.rhum?.degre ? " " + r.rhum.degre + "°" : ""} · ${esc(formatMaceration(r.macerationJours))}</div>
             <div>${(r.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
           </div>
@@ -232,6 +232,8 @@ function ecranRecette(id) {
     ${(r.suivi || []).length ? `<h2>Suivi de la macération</h2><div class="bloc"><ul class="suivi">${r.suivi.map(s => `<li><strong>Jour ${esc(s.jour)}</strong> (${esc(formatDuree(Number(s.jour)))}) : ${esc(s.action)}</li>`).join("")}</ul></div>` : ""}
     ${r.notes ? `<h2>Notes</h2><div class="bloc note">${esc(r.notes)}</div>` : ""}
 
+    ${blocEtiquettes(r)}
+
     ${bocauxRecette.length ? `<h2>Mes bocaux de cette recette</h2><div class="bloc"><ul class="suivi">${bocauxRecette.map(b => `<li><a href="#/bocal/${b.id}">${esc(formatVolume(b.volume))} lancé le ${esc(dateLisible(b.dateDebut))}</a> · ${esc(STATUTS[b.statut])}${b.noteFinale ? " · " + etoiles(b.noteFinale) : ""}</li>`).join("")}</ul></div>` : ""}
 
     <div class="actions">
@@ -250,14 +252,16 @@ function ecranRecette(id) {
   });
   const reset = document.getElementById("vol-reset");
   if (reset) reset.addEventListener("click", e => { e.preventDefault(); choisir(ref); });
+  brancherEtiquettes(r, () => ecranRecette(id));
   document.getElementById("aux-courses").addEventListener("click", () => ajouterAuxCourses(r.id, cible));
   document.getElementById("dupliquer").addEventListener("click", () => {
-    const c = copie(r); c.nom = r.nom + " (copie)"; c.id = idUnique(c.nom);
+    const c = copie(r); delete c.etiquettes; c.nom = r.nom + " (copie)"; c.id = idUnique(c.nom);
     donnees.recettes.push(c); sauver(); location.hash = "#/modifier/" + encodeURIComponent(c.id);
   });
   document.getElementById("supprimer").addEventListener("click", () => {
     const b = document.getElementById("supprimer");
     if (b.dataset.confirme) {
+      Object.values(r.etiquettes || {}).forEach(k => photos.effacer(k).catch(() => {}));
       donnees.recettes = donnees.recettes.filter(x => x.id !== id); sauver();
       toast("Recette supprimée"); location.hash = "#/";
     } else { b.dataset.confirme = "1"; b.textContent = "Confirmer la suppression"; }

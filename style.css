@@ -139,3 +139,14 @@ textarea { min-height: 90px; }
 .achats input { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 1px; }
 .achats li.coche span { color: var(--doux); text-decoration: line-through; }
 .achats .opt { color: var(--doux); font-size: .82rem; }
+
+/* ---- Étiquettes ---- */
+.etiquettes { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 520px) { .etiquettes { grid-template-columns: 1fr 1.4fr; } }
+.etiquette .apercu { display: block; max-width: 100%; max-height: 360px; margin: 6px auto 0; border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: zoom-in; }
+.vide-etiquette { display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 2px dashed var(--bord); border-radius: 10px; color: var(--accent); font-weight: 600; cursor: pointer;
+  margin: 6px 0 0; font-size: .95rem; }
+.portrait .vide-etiquette { aspect-ratio: 2 / 3; max-height: 260px; }
+.paysage .vide-etiquette { aspect-ratio: 3 / 2; max-height: 200px; }
