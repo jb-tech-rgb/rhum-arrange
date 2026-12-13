@@ -122,3 +122,20 @@ textarea { min-height: 90px; }
 .entree .meta { color: var(--doux); font-size: .88rem; display: flex; gap: 8px; align-items: center; }
 .photo { display: block; max-width: 100%; border-radius: 10px; margin-top: 8px; }
 .lien-x { margin-left: auto; background: transparent; border: 0; color: var(--doux); padding: 2px 6px; font-size: .85rem; }
+
+/* ---- Étape 3 : courses ---- */
+.onglets a { padding: 6px 10px; }
+@media (max-width: 400px) { .onglets a { font-size: .9rem; padding: 6px 8px; } }
+.selection { list-style: none; padding: 0; margin: 0; }
+.selection li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--bord); }
+.selection li:last-child { border-bottom: 0; }
+.selection .nom { flex: 1; }
+.rayon { margin-bottom: 10px; padding: 10px 14px; }
+.titre-rayon { font-weight: 700; color: var(--accent-fonce); margin-bottom: 4px; }
+.achats { list-style: none; padding: 0; margin: 0; }
+.achats li { display: flex; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--bord); }
+.achats li:last-child { border-bottom: 0; }
+.achats label { display: flex; gap: 10px; align-items: flex-start; margin: 0; color: var(--texte); font-size: 1rem; flex: 1; }
+.achats input { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 1px; }
+.achats li.coche span { color: var(--doux); text-decoration: line-through; }
+.achats .opt { color: var(--doux); font-size: .82rem; }

@@ -236,6 +236,7 @@ function ecranRecette(id) {
 
     <div class="actions">
       <a class="bouton" href="#/lancer/${encodeURIComponent(r.id)}">🫙 Lancer un bocal</a>
+      <button class="second" id="aux-courses">🛒 Aux courses (${formatVolume(cible)})</button>
       <a class="bouton second" href="#/modifier/${encodeURIComponent(r.id)}">✏️ Modifier</a>
       <button class="second" id="dupliquer">Dupliquer</button>
       <button class="danger" id="supprimer">Supprimer</button>
@@ -249,6 +250,7 @@ function ecranRecette(id) {
   });
   const reset = document.getElementById("vol-reset");
   if (reset) reset.addEventListener("click", e => { e.preventDefault(); choisir(ref); });
+  document.getElementById("aux-courses").addEventListener("click", () => ajouterAuxCourses(r.id, cible));
   document.getElementById("dupliquer").addEventListener("click", () => {
     const c = copie(r); c.nom = r.nom + " (copie)"; c.id = idUnique(c.nom);
     donnees.recettes.push(c); sauver(); location.hash = "#/modifier/" + encodeURIComponent(c.id);
@@ -433,6 +435,7 @@ function ecranReglages() {
           if (i >= 0) donnees.macerations[i] = b; else donnees.macerations.push(b);
         });
       }
+      if (d.courses && !Array.isArray(d.courses)) donnees.courses = d.courses;
       if (d.photos) for (const [k, v] of Object.entries(d.photos)) await photos.ecrire(k, v).catch(() => {});
       if (Array.isArray(d.courses)) donnees.courses = d.courses;
       sauver();
@@ -455,7 +458,7 @@ function router() {
   const p = param ? decodeURIComponent(param) : null;
   window.scrollTo(0, 0);
   document.querySelectorAll("[data-onglet]").forEach(a => a.classList.toggle("actif",
-    a.dataset.onglet === (["bocaux", "bocal", "lancer"].includes(ecran) ? "bocaux" : "recettes")));
+    a.dataset.onglet === (["bocaux", "bocal", "lancer"].includes(ecran) ? "bocaux" : ecran === "courses" ? "courses" : "recettes")));
   majBadge();
   if (ecran === "recette") return ecranRecette(p);
   if (ecran === "modifier") return ecranFormulaire(p);
@@ -464,6 +467,7 @@ function router() {
   if (ecran === "lancer") return ecranLancer(p);
   if (ecran === "bocaux") return ecranBocaux();
   if (ecran === "bocal") return ecranBocal(p);
+  if (ecran === "courses") return ecranCourses();
   ecranListe();
 }
 window.addEventListener("hashchange", router);
