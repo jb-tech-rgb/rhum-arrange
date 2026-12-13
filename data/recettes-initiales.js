@@ -15,6 +15,9 @@
 window.RECETTES_INITIALES = [
   {
     id: "menthe-glaciale",
+    etiquettes: { portrait: "etiquettes/menthe-glaciale-portrait.jpg", paysage: "etiquettes/menthe-glaciale-paysage.jpg" },
+    etiquetteTexte: "MENTHE GLACIALE",
+    etiquetteIllustration: "feuilles de menthe fraîche légèrement givrées",
     nom: "Menthe glaciale",
     emoji: "🌿",
     rhum: { nom: "Rhum blanc Isautier", degre: 40 },
@@ -42,6 +45,9 @@ window.RECETTES_INITIALES = [
   },
   {
     id: "pomme-cannelle",
+    etiquettes: { portrait: "etiquettes/pomme-cannelle-portrait.jpg", paysage: "etiquettes/pomme-cannelle-paysage.jpg" },
+    etiquetteTexte: "POMME - CANNELLE",
+    etiquetteIllustration: "une pomme rouge et des bâtons de cannelle",
     nom: "Pomme cannelle",
     emoji: "🍎",
     rhum: { nom: "Rhum blanc Isautier", degre: 40 },
@@ -70,6 +76,9 @@ window.RECETTES_INITIALES = [
   },
   {
     id: "clementine-epices",
+    etiquettes: { portrait: "etiquettes/clementine-epices-portrait.jpg", paysage: "etiquettes/clementine-epices-paysage.jpg" },
+    etiquetteTexte: "CLÉMENTINES - ÉPICE",
+    etiquetteIllustration: "clémentines, étoiles de badiane, bâtons de cannelle et clous de girofle",
     nom: "Clémentine épices",
     emoji: "🍊",
     rhum: { nom: "Rhum blanc Isautier", degre: 40 },
@@ -97,6 +106,9 @@ window.RECETTES_INITIALES = [
   },
   {
     id: "kiwi-fraise",
+    etiquettes: { portrait: "etiquettes/kiwi-fraise-portrait.jpg", paysage: "etiquettes/kiwi-fraise-paysage.jpg" },
+    etiquetteTexte: "KIWI - FRAISE",
+    etiquetteIllustration: "kiwis tranchés et fraises",
     nom: "Kiwi fraise",
     emoji: "🍓",
     rhum: { nom: "Rhum blanc Isautier", degre: 40 },
@@ -293,6 +305,9 @@ window.RECETTES_INITIALES = [
   },
   {
     id: "banane-flambee",
+    etiquettes: { portrait: "etiquettes/banane-flambee-portrait.jpg", paysage: "etiquettes/banane-flambee-paysage.jpg" },
+    etiquetteTexte: "BANANE FLAMBÉE",
+    etiquetteIllustration: "bananes entières et rondelles de banane flambées dans une poêle, avec une gousse de vanille",
     nom: "Banane flambée",
     emoji: "🔥",
     rhum: { nom: "Rhum blanc agricole", degre: 50 },
@@ -324,6 +339,9 @@ window.RECETTES_INITIALES = [
   },
   {
     id: "marron-glace",
+    etiquettes: { portrait: "etiquettes/marron-glace-portrait.jpg", paysage: "etiquettes/marron-glace-paysage.jpg" },
+    etiquetteTexte: "MARRON - VANILLE",
+    etiquetteIllustration: "marrons rôtis et gousses de vanille",
     nom: "Marron glacé",
     emoji: "🌰",
     rhum: { nom: "Rhum blanc Isautier", degre: 40 },
@@ -349,6 +367,9 @@ window.RECETTES_INITIALES = [
   },
   {
     id: "pain-epices",
+    etiquettes: { portrait: "etiquettes/pain-epices-portrait.jpg", paysage: "etiquettes/pain-epices-paysage.jpg" },
+    etiquetteTexte: "PAIN EPICES",
+    etiquetteIllustration: "tranches de pain d'épices, étoiles de badiane, bâtons de cannelle et clous de girofle",
     nom: "Pain d'épices",
     emoji: "🍞",
     rhum: { nom: "Rhum blanc Isautier", degre: 40 },
@@ -378,6 +399,27 @@ window.RECETTES_INITIALES = [
     ],
     tags: ["gourmand", "épicé"],
     notes: "Recette élaborée le 13/12/2026, en dame-jeanne de 1,5 L. Retrait des épices début janvier, filtrage vers fin janvier."
+  },
+  {
+    id: "poire-erable",
+    etiquettes: { portrait: "etiquettes/poire-erable-portrait.jpg", paysage: "etiquettes/poire-erable-paysage.jpg" },
+    etiquetteTexte: "POIRE - SIROP D'ÉRABLE",
+    etiquetteIllustration: "poires, une petite bouteille de sirop d'érable, feuilles d'érable et bâtons de cannelle",
+    nom: "Poire sirop d'érable",
+    emoji: "🍐",
+    rhum: { nom: "Rhum blanc", degre: 40 },
+    volumeRef: 1000,
+    ingredients: [
+      { nom: "Rhum blanc", qte: null, unite: "", rayon: "rhum" },
+      { nom: "Poires", qte: null, unite: "", rayon: "fruits" },
+      { nom: "Sirop d'érable", qte: null, unite: "", rayon: "sucre" },
+      { nom: "Bâton de cannelle", qte: null, unite: "", rayon: "epices" }
+    ],
+    macerationJours: { min: 0, max: 0 },
+    etapes: [],
+    suivi: [],
+    tags: ["gourmand", "fruité"],
+    notes: "Fiche créée à partir de l'étiquette : quantités et préparation à compléter (bouton Modifier)."
   }
 ];
 

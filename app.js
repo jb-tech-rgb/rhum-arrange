@@ -4,7 +4,7 @@
 // Les données vivent dans le navigateur (localStorage). Une seule clé, versionnée,
 // pour pouvoir ajouter plus tard les macérations (étape 2), les courses (étape 3)…
 const CLE = "rhum-arrange.donnees";
-const VERSION = 3;
+const VERSION = 4;
 
 function chargerDonnees() {
   try {
@@ -40,6 +40,20 @@ function migrer(d) {
     // v3 : le bocal Banane flambée du 13/12/2026 fait 3 L, pas 1 L
     const b = d.macerations.find(x => x.id === "b-2026-12-13-banane");
     if (b && b.volume === 1000) b.volume = 3000;
+  }
+  if ((d.version || 1) < 4) {
+    // v4 : étiquettes de Jb rangées sur les recettes + fiche Poire sirop d'érable
+    if (!d.recettes.some(x => x.id === "poire-erable")) {
+      const p = window.RECETTES_INITIALES.find(x => x.id === "poire-erable");
+      if (p) d.recettes.push(copie(p));
+    }
+    window.RECETTES_INITIALES.filter(x => x.etiquettes).forEach(ini => {
+      const r = d.recettes.find(x => x.id === ini.id);
+      if (!r) return;
+      r.etiquettes = { ...ini.etiquettes, ...(r.etiquettes || {}) };
+      if (!r.etiquetteTexte) r.etiquetteTexte = ini.etiquetteTexte;
+      if (!r.etiquetteIllustration) r.etiquetteIllustration = ini.etiquetteIllustration;
+    });
   }
   d.version = VERSION;
   return d;
@@ -340,6 +354,11 @@ function ecranFormulaire(id) {
       <label>Rappels de suivi (une ligne par rappel : « jour : action »)</label>
       <textarea name="suivi" rows="4" placeholder="15 : goûter et retirer la cannelle">${esc((r.suivi || []).map(s => `${s.jour} : ${s.action}`).join("\n"))}</textarea>
 
+      <label>Étiquette : texte après « RHUM » (vide = nom de la recette)</label>
+      <input name="etiquetteTexte" value="${esc(r.etiquetteTexte || "")}" placeholder="${esc(String(r.nom || "").toUpperCase())}">
+      <label>Étiquette : illustration</label>
+      <input name="etiquetteIllustration" value="${esc(r.etiquetteIllustration || "")}" placeholder="ex. marrons rôtis et gousses de vanille">
+
       <label>Notes</label>
       <textarea name="notes" rows="4">${esc(r.notes || "")}</textarea>
 
@@ -379,7 +398,9 @@ function ecranFormulaire(id) {
         const mm = s.match(/^(\d+)\s*[:\-–]\s*(.*)$/);
         return mm ? { jour: Number(mm[1]), action: mm[2] } : { jour: 0, action: s };
       }),
-      notes: f.notes.value.trim()
+      notes: f.notes.value.trim(),
+      etiquetteTexte: f.etiquetteTexte.value.trim(),
+      etiquetteIllustration: f.etiquetteIllustration.value.trim()
     };
     if (existante) {
       donnees.recettes[donnees.recettes.indexOf(existante)] = nouvelle;
@@ -406,6 +427,18 @@ function ecranReglages() {
         <label class="bouton second" style="margin:0;color:var(--accent)">📂 Importer une sauvegarde<input type="file" id="importer" accept=".json,application/json" hidden></label>
       </div>
     </div>
+    <h2>Génération d'étiquettes (Gemini)</h2>
+    <div class="bloc">
+      <p>Ta clé API Gemini reste uniquement sur cet appareil : elle n'est ni dans le code ni dans les sauvegardes.</p>
+      <label>Clé API Gemini</label>
+      <input id="gemini-cle" type="password" autocomplete="off" placeholder="AIza…" value="${esc(localStorage.getItem("rhum-arrange.gemini-cle") || "")}">
+      <label>Modèle</label>
+      <select id="gemini-modele">
+        ${[["gemini-3.1-flash-image", "Nano Banana 2 (recommandé, ~0,07 $ l'image)"], ["gemini-3.1-flash-lite-image", "Nano Banana 2 Lite (moins cher, ~0,03 $)"], ["gemini-3-pro-image", "Nano Banana Pro (le plus précis, ~0,13 $)"]]
+          .map(([v, t]) => `<option value="${v}" ${v === (localStorage.getItem("rhum-arrange.gemini-modele") || "gemini-3.1-flash-image") ? "selected" : ""}>${t}</option>`).join("")}
+      </select>
+      <div class="actions"><button id="gemini-ok">Enregistrer</button><button class="second" id="gemini-effacer">Effacer la clé</button></div>
+    </div>
     <h2>Recettes de base</h2>
     <div class="bloc">
       <p>Rajoute les recettes d'origine qui manquent (celles supprimées par erreur). Tes recettes modifiées ne sont pas touchées.</p>
@@ -413,6 +446,15 @@ function ecranReglages() {
     </div>
     <p class="aide">${donnees.recettes.length} recettes · ${donnees.macerations.length} bocaux · version ${VERSION}</p>
   `;
+  document.getElementById("gemini-ok").addEventListener("click", () => {
+    const cle = document.getElementById("gemini-cle").value.trim();
+    if (cle) localStorage.setItem("rhum-arrange.gemini-cle", cle); else localStorage.removeItem("rhum-arrange.gemini-cle");
+    localStorage.setItem("rhum-arrange.gemini-modele", document.getElementById("gemini-modele").value);
+    toast(cle ? "Clé enregistrée sur cet appareil" : "Clé effacée");
+  });
+  document.getElementById("gemini-effacer").addEventListener("click", () => {
+    localStorage.removeItem("rhum-arrange.gemini-cle"); document.getElementById("gemini-cle").value = ""; toast("Clé effacée");
+  });
   document.getElementById("exporter").addEventListener("click", async () => {
     let lesPhotos = {};
     try { lesPhotos = await photos.tout(); } catch (e) { /* pas de photos */ }
