@@ -1,6 +1,6 @@
 // Permet d'ouvrir l'appli sans réseau. Change VERSION à chaque mise à jour des fichiers.
-const VERSION = "rhum-v12";
-const FICHIERS = ["./", "index.html", "style.css", "app.js", "macerations.js", "courses.js", "etiquettes.js", "partage.js", "data/recettes-initiales.js", "data/normalisation.js",
+const VERSION = "rhum-v13";
+const FICHIERS = ["./", "index.html", "style.css", "app.js", "macerations.js", "courses.js", "etiquettes.js", "partage.js", "sync.js", "vendor/supabase.js", "data/supabase-config.js", "data/recettes-initiales.js", "data/normalisation.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon-maskable-512.png", "icons/bandeau.jpg"];
 
 self.addEventListener("install", e => {
@@ -13,6 +13,7 @@ self.addEventListener("activate", e => {
 // Réseau d'abord (pour avoir les mises à jour), cache si hors ligne.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== location.origin) return;   // Supabase : jamais de cache
   e.respondWith(
     fetch(e.request).then(r => {
       const copie = r.clone();

@@ -82,7 +82,10 @@ function migrer(d) {
   d.version = VERSION;
   return d;
 }
-function sauver() { localStorage.setItem(CLE, JSON.stringify(donnees)); majBadge(); }
+function sauver() {
+  localStorage.setItem(CLE, JSON.stringify(donnees)); majBadge();
+  if (typeof Sync !== "undefined") Sync.changementLocal();
+}
 // Pastille rouge sur l'onglet Bocaux : nombre de rappels à faire.
 function majBadge() {
   const badge = document.getElementById("badge");
@@ -295,7 +298,6 @@ function ecranRecette(id) {
 
     <div class="actions">
       <a class="bouton" href="#/lancer/${encodeURIComponent(r.id)}">🫙 Lancer un bocal</a>
-      <button class="second" id="partager">📤 Partager</button>
       <button class="second" id="aux-courses">🛒 Aux courses (${formatVolume(cible)})</button>
       <a class="bouton second" href="#/modifier/${encodeURIComponent(r.id)}">✏️ Modifier</a>
       <button class="second" id="dupliquer">Dupliquer</button>
@@ -311,7 +313,6 @@ function ecranRecette(id) {
   const reset = document.getElementById("vol-reset");
   if (reset) reset.addEventListener("click", e => { e.preventDefault(); choisir(ref); });
   brancherEtiquettes(r, () => ecranRecette(id));
-  document.getElementById("partager").addEventListener("click", () => partagerRecette(r));
   document.getElementById("aux-courses").addEventListener("click", () => ajouterAuxCourses(r.id, cible));
   document.getElementById("dupliquer").addEventListener("click", () => {
     const c = copie(r); delete c.etiquettes; c.nom = r.nom + " (copie)"; c.id = idUnique(c.nom);
@@ -473,6 +474,8 @@ function ecranReglages() {
   $app.innerHTML = `
     <a href="#/">← Retour</a>
     <h1>Réglages</h1>
+    <h2>Synchro téléphone et PC</h2>
+    <div class="bloc">${blocSync()}</div>
     <h2>Sauvegarde</h2>
     <div class="bloc">
       <p>Tes recettes, bocaux et photos sont enregistrés dans ce navigateur, sur cet appareil. Pense à faire une sauvegarde de temps en temps, ou pour passer du téléphone au PC.</p>
@@ -511,6 +514,7 @@ function ecranReglages() {
     </div>
     <p class="aide">${donnees.recettes.length} recettes · ${donnees.macerations.length} bocaux · version ${VERSION}</p>
   `;
+  brancherSync();
   $app.querySelectorAll("[data-article]").forEach(inp => inp.addEventListener("change", () => {
     const ancien = inp.dataset.article, nouveau = inp.value.trim();
     if (!nouveau || nouveau === ancien) { inp.value = ancien; return; }
@@ -573,6 +577,38 @@ function ecranReglages() {
   });
 }
 
+// ---------- Réglages : synchro ----------
+function blocSync() {
+  if (!Sync.configure()) return `<p>La synchro n'est pas encore branchée sur ton projet Supabase.</p>`;
+  if (Sync.session) return `
+    <p>✅ Connecté : <strong>${esc(Sync.session.user.email || "")}</strong></p>
+    <p class="aide" id="sync-etat">${esc(Sync.etat)}</p>
+    <div class="actions"><button id="sync-maintenant">🔄 Synchroniser maintenant</button><button class="second" id="sync-sortir">Se déconnecter</button></div>`;
+  return `
+    <p>Connecte-toi avec le même compte sur ton téléphone et ton PC : tout sera identique des deux côtés.</p>
+    <form id="sync-form">
+      <label>E-mail</label><input name="email" type="email" autocomplete="username" required>
+      <label>Mot de passe</label><input name="mdp" type="password" autocomplete="current-password" minlength="6" required>
+      <div class="actions"><button type="submit">Se connecter</button><button type="button" class="second" id="sync-creer">Créer mon compte</button></div>
+      <p class="aide" id="sync-etat">${esc(Sync.etat)}</p>
+    </form>`;
+}
+function brancherSync() {
+  const f = document.getElementById("sync-form");
+  const go = async creer => {
+    if (!f.reportValidity()) return;
+    document.getElementById("sync-etat").textContent = "Connexion…";
+    try { await Sync.connexion(f.email.value.trim(), f.mdp.value, creer); toast("Connecté !"); setTimeout(ecranReglages, 300); }
+    catch (e) { document.getElementById("sync-etat").textContent = e.message; }
+  };
+  if (f) {
+    f.addEventListener("submit", e => { e.preventDefault(); go(false); });
+    document.getElementById("sync-creer").addEventListener("click", () => go(true));
+  }
+  const m = document.getElementById("sync-maintenant"); if (m) m.addEventListener("click", () => Sync.synchroniser());
+  const d = document.getElementById("sync-sortir"); if (d) d.addEventListener("click", async () => { await Sync.deconnexion(); ecranReglages(); });
+}
+
 // ---------- Navigation ----------
 function router() {
   const [, ecran, ...reste] = (location.hash || "#/").split("/");
@@ -595,6 +631,7 @@ function router() {
 }
 window.addEventListener("hashchange", router);
 router();
+if (typeof Sync !== "undefined") Sync.demarrer();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
