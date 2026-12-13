@@ -1,4 +1,4 @@
-# Rhum arrangé
+# Les arrangés de JB
 
 Appli web (installable sur téléphone) pour mes recettes de rhum arrangé.
 

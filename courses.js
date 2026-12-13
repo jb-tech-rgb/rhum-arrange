@@ -192,7 +192,7 @@ function ecranCourses() {
   if (bt("partager")) bt("partager").addEventListener("click", async () => {
     const texte = texteCourses(liste, c);
     try {
-      if (navigator.share) await navigator.share({ title: "Courses rhum arrangé", text: texte });
+      if (navigator.share) await navigator.share({ title: "Courses · Les arrangés de JB", text: texte });
       else { await navigator.clipboard.writeText(texte); toast("Liste copiée"); }
     } catch (err) {
       if (err && err.name === "AbortError") return;
@@ -202,7 +202,7 @@ function ecranCourses() {
 }
 
 function texteCourses(liste, c) {
-  const lignes = ["🛒 Courses rhum arrangé", ""];
+  const lignes = ["🛒 Courses · Les arrangés de JB", ""];
   ORDRE_RAYONS.forEach(ry => {
     const ls = liste.filter(l => l.rayon === ry && !c.coches.includes(l.cle));
     if (!ls.length) return;

@@ -180,6 +180,12 @@ function ecranListe() {
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 
   $app.innerHTML = `
+    <div class="marque">
+      <img src="icons/bandeau.jpg" alt="">
+      <div class="nom">Les arrangés<br>de JB</div>
+      <div class="filet"></div>
+      <div class="sous">${donnees.recettes.length} recettes · ${donnees.macerations.filter(b => b.statut === "en-cours").length} bocaux en cours</div>
+    </div>
     <input class="recherche" type="search" placeholder="Chercher une recette ou un ingrédient…" value="${esc(etat.recherche)}" id="recherche">
     <div class="filtres">
       ${tags.map(t => `<button class="puce ${etat.tags.has(t) ? "active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}
