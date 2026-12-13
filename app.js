@@ -4,7 +4,7 @@
 // Les données vivent dans le navigateur (localStorage). Une seule clé, versionnée,
 // pour pouvoir ajouter plus tard les macérations (étape 2), les courses (étape 3)…
 const CLE = "rhum-arrange.donnees";
-const VERSION = 2;
+const VERSION = 3;
 
 function chargerDonnees() {
   try {
@@ -35,6 +35,11 @@ function migrer(d) {
         suiviFait: [], statut: "en-cours", journal: []
       });
     });
+  }
+  if ((d.version || 1) < 3) {
+    // v3 : le bocal Banane flambée du 13/12/2026 fait 3 L, pas 1 L
+    const b = d.macerations.find(x => x.id === "b-2026-12-13-banane");
+    if (b && b.volume === 1000) b.volume = 3000;
   }
   d.version = VERSION;
   return d;

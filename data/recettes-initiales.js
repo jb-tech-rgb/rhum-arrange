@@ -385,5 +385,5 @@ window.RECETTES_INITIALES = [
 window.BOCAUX_A_AJOUTER = [
   { id: "b-2026-12-13-marron", recetteId: "marron-glace", dateDebut: "2026-12-13", volume: 1500 },
   { id: "b-2026-12-13-pain-epices", recetteId: "pain-epices", dateDebut: "2026-12-13", volume: 1500 },
-  { id: "b-2026-12-13-banane", recetteId: "banane-flambee", dateDebut: "2026-12-13", volume: 1000 }
+  { id: "b-2026-12-13-banane", recetteId: "banane-flambee", dateDebut: "2026-12-13", volume: 3000 }
 ];
