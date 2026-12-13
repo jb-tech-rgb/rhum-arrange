@@ -16,11 +16,15 @@
 </head>
 <body>
   <header class="barre">
-    <a href="#/" class="logo">🍹 Rhum arrangé</a>
+    <nav class="onglets">
+      <a href="#/" data-onglet="recettes">📖 Recettes</a>
+      <a href="#/bocaux" data-onglet="bocaux">🫙 Bocaux <span id="badge" class="badge" hidden></span></a>
+    </nav>
     <a href="#/reglages" class="icone" aria-label="Réglages">⚙️</a>
   </header>
   <main id="app"></main>
   <script src="data/recettes-initiales.js"></script>
+  <script src="macerations.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

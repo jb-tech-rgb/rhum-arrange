@@ -22,7 +22,14 @@ function migrer(d) {
   d.courses = d.courses || [];
   return d;
 }
-function sauver() { localStorage.setItem(CLE, JSON.stringify(donnees)); }
+function sauver() { localStorage.setItem(CLE, JSON.stringify(donnees)); majBadge(); }
+// Pastille rouge sur l'onglet Bocaux : nombre de rappels à faire.
+function majBadge() {
+  const badge = document.getElementById("badge");
+  if (!badge || typeof infosBocal !== "function") return;
+  const nb = donnees.macerations.filter(b => b.statut === "en-cours").reduce((t, b) => t + infosBocal(b).aFaire.length, 0);
+  badge.textContent = nb; badge.hidden = !nb;
+}
 function copie(x) { return JSON.parse(JSON.stringify(x)); }
 
 let donnees = chargerDonnees();
@@ -167,6 +174,7 @@ function ecranRecette(id) {
   const cible = etat.volume || ref;
   const facteur = cible / ref;
   const choix = [500, 700, 1000, 1500, 2000, 3000];
+  const bocauxRecette = donnees.macerations.filter(b => b.recetteId === r.id).sort((a, b) => b.dateDebut.localeCompare(a.dateDebut));
 
   $app.innerHTML = `
     <a href="#/">← Toutes les recettes</a>
@@ -202,8 +210,11 @@ function ecranRecette(id) {
     ${(r.suivi || []).length ? `<h2>Suivi de la macération</h2><div class="bloc"><ul class="suivi">${r.suivi.map(s => `<li><strong>Jour ${esc(s.jour)}</strong> (${esc(formatDuree(Number(s.jour)))}) : ${esc(s.action)}</li>`).join("")}</ul></div>` : ""}
     ${r.notes ? `<h2>Notes</h2><div class="bloc note">${esc(r.notes)}</div>` : ""}
 
+    ${bocauxRecette.length ? `<h2>Mes bocaux de cette recette</h2><div class="bloc"><ul class="suivi">${bocauxRecette.map(b => `<li><a href="#/bocal/${b.id}">${esc(formatVolume(b.volume))} lancé le ${esc(dateLisible(b.dateDebut))}</a> · ${esc(STATUTS[b.statut])}${b.noteFinale ? " · " + etoiles(b.noteFinale) : ""}</li>`).join("")}</ul></div>` : ""}
+
     <div class="actions">
-      <a class="bouton" href="#/modifier/${encodeURIComponent(r.id)}">✏️ Modifier</a>
+      <a class="bouton" href="#/lancer/${encodeURIComponent(r.id)}">🫙 Lancer un bocal</a>
+      <a class="bouton second" href="#/modifier/${encodeURIComponent(r.id)}">✏️ Modifier</a>
       <button class="second" id="dupliquer">Dupliquer</button>
       <button class="danger" id="supprimer">Supprimer</button>
     </div>
@@ -361,7 +372,7 @@ function ecranReglages() {
     <h1>Réglages</h1>
     <h2>Sauvegarde</h2>
     <div class="bloc">
-      <p>Tes recettes sont enregistrées dans ce navigateur, sur cet appareil. Pense à faire une sauvegarde de temps en temps, ou pour passer du téléphone au PC.</p>
+      <p>Tes recettes, bocaux et photos sont enregistrés dans ce navigateur, sur cet appareil. Pense à faire une sauvegarde de temps en temps, ou pour passer du téléphone au PC.</p>
       <div class="actions">
         <button id="exporter">💾 Télécharger une sauvegarde</button>
         <label class="bouton second" style="margin:0;color:var(--accent)">📂 Importer une sauvegarde<input type="file" id="importer" accept=".json,application/json" hidden></label>
@@ -372,10 +383,12 @@ function ecranReglages() {
       <p>Rajoute les recettes d'origine qui manquent (celles supprimées par erreur). Tes recettes modifiées ne sont pas touchées.</p>
       <div class="actions"><button class="second" id="restaurer">Rajouter les recettes manquantes</button></div>
     </div>
-    <p class="aide">${donnees.recettes.length} recettes · version ${VERSION}</p>
+    <p class="aide">${donnees.recettes.length} recettes · ${donnees.macerations.length} bocaux · version ${VERSION}</p>
   `;
-  document.getElementById("exporter").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" });
+  document.getElementById("exporter").addEventListener("click", async () => {
+    let lesPhotos = {};
+    try { lesPhotos = await photos.tout(); } catch (e) { /* pas de photos */ }
+    const blob = new Blob([JSON.stringify({ ...donnees, photos: lesPhotos }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `rhum-arrange-${new Date().toISOString().slice(0, 10)}.json`;
@@ -392,7 +405,13 @@ function ecranReglages() {
         const i = donnees.recettes.findIndex(x => x.id === r.id);
         if (i >= 0) { donnees.recettes[i] = r; maj++; } else { donnees.recettes.push(r); ajout++; }
       });
-      if (Array.isArray(d.macerations)) donnees.macerations = d.macerations;
+      if (Array.isArray(d.macerations)) {
+        d.macerations.forEach(b => {
+          const i = donnees.macerations.findIndex(x => x.id === b.id);
+          if (i >= 0) donnees.macerations[i] = b; else donnees.macerations.push(b);
+        });
+      }
+      if (d.photos) for (const [k, v] of Object.entries(d.photos)) await photos.ecrire(k, v).catch(() => {});
       if (Array.isArray(d.courses)) donnees.courses = d.courses;
       sauver();
       toast(`${ajout} ajoutée(s), ${maj} mise(s) à jour`);
@@ -413,10 +432,16 @@ function router() {
   const [, ecran, param] = (location.hash || "#/").split("/");
   const p = param ? decodeURIComponent(param) : null;
   window.scrollTo(0, 0);
+  document.querySelectorAll("[data-onglet]").forEach(a => a.classList.toggle("actif",
+    a.dataset.onglet === (["bocaux", "bocal", "lancer"].includes(ecran) ? "bocaux" : "recettes")));
+  majBadge();
   if (ecran === "recette") return ecranRecette(p);
   if (ecran === "modifier") return ecranFormulaire(p);
   if (ecran === "nouvelle") return ecranFormulaire(null);
   if (ecran === "reglages") return ecranReglages();
+  if (ecran === "lancer") return ecranLancer(p);
+  if (ecran === "bocaux") return ecranBocaux();
+  if (ecran === "bocal") return ecranBocal(p);
   ecranListe();
 }
 window.addEventListener("hashchange", router);

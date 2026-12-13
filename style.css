@@ -94,3 +94,31 @@ textarea { min-height: 90px; }
 .aide { color: var(--doux); font-size: .82rem; }
 .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--texte);
   color: var(--fond); padding: 10px 16px; border-radius: 10px; font-size: .92rem; z-index: 20; }
+
+/* ---- Étape 2 : onglets et bocaux ---- */
+.onglets { display: flex; gap: 4px; }
+.onglets a { padding: 6px 12px; border-radius: 999px; font-weight: 600; opacity: .8; }
+.onglets a.actif { background: rgba(255,255,255,.18); opacity: 1; }
+.badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: #e74c3c;
+  color: #fff; font-size: .75rem; text-align: center; line-height: 18px; }
+.badge[hidden] { display: none; }
+.jauge { height: 8px; background: var(--tag); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.jauge span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.grand { font-size: 2rem; font-weight: 750; color: var(--accent-fonce); }
+.alerte { border-color: var(--accent); background: var(--tag); margin-bottom: 6px; }
+.alerte ul { margin: 6px 0 0; padding-left: 20px; }
+.alerte-mini { color: var(--accent-fonce); font-size: .85rem; font-weight: 600; margin-top: 6px; }
+.rappels { list-style: none; padding: 0; margin: 0; }
+.rappels li { padding: 8px 0; border-bottom: 1px solid var(--bord); }
+.rappels li:last-child { border-bottom: 0; }
+.rappels label { display: flex; gap: 10px; align-items: flex-start; margin: 0; color: var(--texte); font-size: .95rem; }
+.rappels input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; }
+.rappels li.fait span { color: var(--doux); text-decoration: line-through; }
+.rappels li.du-jour strong { color: var(--danger); }
+.etoiles { color: #e0a100; letter-spacing: 1px; }
+.choix-etoiles { display: flex; gap: 2px; }
+.choix-etoiles button { background: transparent; border: 0; color: #e0a100; font-size: 1.6rem; padding: 0 2px; line-height: 1.4; }
+.entree { border-top: 1px solid var(--bord); padding: 12px 0 4px; margin-top: 12px; }
+.entree .meta { color: var(--doux); font-size: .88rem; display: flex; gap: 8px; align-items: center; }
+.photo { display: block; max-width: 100%; border-radius: 10px; margin-top: 8px; }
+.lien-x { margin-left: auto; background: transparent; border: 0; color: var(--doux); padding: 2px 6px; font-size: .85rem; }
