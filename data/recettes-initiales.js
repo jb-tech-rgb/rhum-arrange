@@ -20,13 +20,13 @@ window.RECETTES_INITIALES = [
     etiquetteIllustration: "feuilles de menthe fraîche légèrement givrées",
     nom: "Menthe glaciale",
     emoji: "🌿",
-    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
-      { nom: "Menthe poivrée fraîche (25 à 30 feuilles)", qte: 1, unite: "bouquet", rayon: "fruits" },
-      { nom: "Bonbons menthe glaciale (Ricola, Kiss Cool)", qte: 10, unite: "", rayon: "epicerie" },
-      { nom: "Citron vert bio (zeste uniquement)", qte: 0.5, unite: "", rayon: "fruits" },
+      { nom: "Rhum Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
+      { nom: "Menthe poivrée fraîche", qte: 1, unite: "bouquet", rayon: "fruits", note: "25 à 30 belles feuilles" },
+      { nom: "Bonbons menthe glaciale", qte: 10, unite: "", rayon: "epicerie", note: "Ricola ou Kiss Cool" },
+      { nom: "Citron vert bio", qte: 0.5, unite: "", rayon: "fruits", note: "zeste uniquement" },
       { nom: "Sirop de sucre de canne", qte: 2, unite: "c. à s.", rayon: "sucre" }
     ],
     macerationJours: { min: 90, max: 90 },
@@ -50,14 +50,14 @@ window.RECETTES_INITIALES = [
     etiquetteIllustration: "une pomme rouge et des bâtons de cannelle",
     nom: "Pomme cannelle",
     emoji: "🍎",
-    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
-      { nom: "Pommes Pink Lady ou Royal Gala", qte: 2, unite: "", rayon: "fruits" },
+      { nom: "Rhum Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
+      { nom: "Pomme Pink Lady ou Royal Gala", qte: 2, unite: "", rayon: "fruits" },
       { nom: "Pomme Granny Smith", qte: 1, unite: "", rayon: "fruits" },
-      { nom: "Bâton de cannelle de Ceylan", qte: 0.5, unite: "", rayon: "epices" },
-      { nom: "Gousse de vanille (fendue)", qte: 0.5, unite: "", rayon: "epices" },
+      { nom: "Bâton de cannelle", qte: 0.5, unite: "", rayon: "epices", note: "de Ceylan" },
+      { nom: "Gousse de vanille", qte: 0.5, unite: "", rayon: "epices", note: "fendue" },
       { nom: "Sirop de sucre de canne", qte: 4, unite: "c. à s.", rayon: "sucre" }
     ],
     macerationJours: { min: 90, max: 90 },
@@ -81,13 +81,13 @@ window.RECETTES_INITIALES = [
     etiquetteIllustration: "clémentines, étoiles de badiane, bâtons de cannelle et clous de girofle",
     nom: "Clémentine épices",
     emoji: "🍊",
-    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
-      { nom: "Clémentines bio bien mûres", qte: 5, unite: "", rayon: "fruits" },
-      { nom: "Étoile de badiane (anis étoilé)", qte: 1, unite: "", rayon: "epices" },
-      { nom: "Gingembre frais (tranche fine, taille d'une pièce de 2 €)", qte: 1, unite: "tranche", rayon: "fruits" },
+      { nom: "Rhum Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
+      { nom: "Clémentine bio", qte: 5, unite: "", rayon: "fruits", note: "bien mûres" },
+      { nom: "Étoile de badiane", qte: 1, unite: "", rayon: "epices", note: "anis étoilé" },
+      { nom: "Gingembre frais", qte: 1, unite: "tranche", rayon: "fruits", note: "tranche fine, taille d'une pièce de 2 €" },
       { nom: "Sirop de sucre de canne", qte: 4, unite: "c. à s.", rayon: "sucre" }
     ],
     macerationJours: { min: 90, max: 90 },
@@ -111,12 +111,12 @@ window.RECETTES_INITIALES = [
     etiquetteIllustration: "kiwis tranchés et fraises",
     nom: "Kiwi fraise",
     emoji: "🍓",
-    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc Isautier 40° (compléter jusqu'en haut)", qte: 60, unite: "cl", rayon: "rhum" },
-      { nom: "Kiwis mûrs mais fermes", qte: 4, unite: "", rayon: "fruits" },
-      { nom: "Fraises fraîches (Gariguette ou Ciflorette)", qte: 200, unite: "g", rayon: "fruits" },
+      { nom: "Rhum Isautier 40°", qte: 60, unite: "cl", rayon: "rhum", note: "compléter jusqu'en haut" },
+      { nom: "Kiwi", qte: 4, unite: "", rayon: "fruits", note: "mûrs mais fermes" },
+      { nom: "Fraises", qte: 200, unite: "g", rayon: "fruits", note: "Gariguette ou Ciflorette" },
       { nom: "Sucre vanillé", qte: 4, unite: "sachets", rayon: "sucre" },
       { nom: "Sirop de sucre de canne", qte: 2, unite: "c. à s.", rayon: "sucre" }
     ],
@@ -140,14 +140,14 @@ window.RECETTES_INITIALES = [
     id: "ananas-erable",
     nom: "Ananas sirop d'érable",
     emoji: "🍍",
-    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc Isautier 40° (compléter jusqu'en haut)", qte: 60, unite: "cl", rayon: "rhum" },
-      { nom: "Ananas frais (chair)", qte: 300, unite: "g", rayon: "fruits" },
+      { nom: "Rhum Isautier 40°", qte: 60, unite: "cl", rayon: "rhum", note: "compléter jusqu'en haut" },
+      { nom: "Ananas frais", qte: 300, unite: "g", rayon: "fruits", note: "poids de chair" },
       { nom: "Sirop d'érable", qte: 6, unite: "cl", rayon: "sucre" },
       { nom: "Cassonade", qte: 2, unite: "c. à s.", rayon: "sucre" },
-      { nom: "Gousse de vanille (fendue et grattée)", qte: 1, unite: "", rayon: "epices" }
+      { nom: "Gousse de vanille", qte: 1, unite: "", rayon: "epices", note: "fendue et grattée" }
     ],
     macerationJours: { min: 90, max: 90 },
     etapes: [
@@ -168,13 +168,13 @@ window.RECETTES_INITIALES = [
     id: "pamplemousse",
     nom: "Pamplemousse vanille",
     emoji: "🍹",
-    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
-      { nom: "Pamplemousses roses (en suprêmes)", qte: 2, unite: "", rayon: "fruits" },
-      { nom: "Gousse de vanille (fendue)", qte: 1, unite: "", rayon: "epices" },
-      { nom: "Cassonade (cuillères bombées)", qte: 3, unite: "c. à s.", rayon: "sucre" }
+      { nom: "Rhum Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
+      { nom: "Pamplemousse rose", qte: 2, unite: "", rayon: "fruits", note: "en suprêmes" },
+      { nom: "Gousse de vanille", qte: 1, unite: "", rayon: "epices", note: "fendue" },
+      { nom: "Cassonade", qte: 3, unite: "c. à s.", rayon: "sucre", note: "cuillères bombées" }
     ],
     macerationJours: { min: 90, max: 90 },
     etapes: [
@@ -195,13 +195,13 @@ window.RECETTES_INITIALES = [
     id: "kiwi",
     nom: "Kiwi",
     emoji: "🥝",
-    rhum: { nom: "Rhum blanc agricole", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc agricole (40 à 50°)", qte: 70, unite: "cl", rayon: "rhum" },
-      { nom: "Kiwis bien mûrs (pas mous)", qte: 4, qteMax: 5, unite: "", rayon: "fruits" },
-      { nom: "Sucre de canne liquide ou cassonade", qte: 2, qteMax: 3, unite: "c. à s.", rayon: "sucre" },
-      { nom: "Gousse de vanille (fendue)", qte: 1, unite: "", rayon: "epices", optionnel: true, note: "adoucit l'acidité du kiwi" }
+      { nom: "Rhum Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
+      { nom: "Kiwi", qte: 4, qteMax: 5, unite: "", rayon: "fruits", note: "bien mûrs, pas mous" },
+      { nom: "Sirop de sucre de canne", qte: 2, qteMax: 3, unite: "c. à s.", rayon: "sucre", note: "ou cassonade" },
+      { nom: "Gousse de vanille", qte: 1, unite: "", rayon: "epices", optionnel: true, note: "fendue, adoucit l'acidité du kiwi" }
     ],
     macerationJours: { min: 60, max: 90 },
     etapes: [
@@ -222,15 +222,15 @@ window.RECETTES_INITIALES = [
     id: "kiwi-banane",
     nom: "Douceur tropicale (kiwi banane)",
     emoji: "🍌",
-    rhum: { nom: "Rhum blanc agricole", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc agricole (Martinique ou Guadeloupe, 40 à 50°)", qte: 70, unite: "cl", rayon: "rhum" },
-      { nom: "Kiwis mûrs mais fermes", qte: 3, unite: "", rayon: "fruits" },
-      { nom: "Bananes bien mûres (avec taches noires)", qte: 2, unite: "", rayon: "fruits" },
-      { nom: "Gousse de vanille (fendue)", qte: 1, unite: "", rayon: "epices" },
+      { nom: "Rhum Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
+      { nom: "Kiwi", qte: 3, unite: "", rayon: "fruits", note: "mûrs mais fermes" },
+      { nom: "Banane", qte: 2, unite: "", rayon: "fruits", note: "bien mûres, avec des taches noires" },
+      { nom: "Gousse de vanille", qte: 1, unite: "", rayon: "epices", note: "fendue" },
       { nom: "Sirop de sucre de canne", qte: 2, qteMax: 3, unite: "c. à s.", rayon: "sucre" },
-      { nom: "Petit bâton de cannelle", qte: 1, unite: "", rayon: "epices", optionnel: true, note: "version encore plus gourmande" }
+      { nom: "Bâton de cannelle", qte: 1, unite: "", rayon: "epices", optionnel: true, note: "petit, version encore plus gourmande" }
     ],
     macerationJours: { min: 90, max: 90 },
     etapes: [
@@ -249,14 +249,14 @@ window.RECETTES_INITIALES = [
     id: "peche-cannelle-vanille",
     nom: "Pêche cannelle vanille",
     emoji: "🍑",
-    rhum: { nom: "Rhum blanc agricole", degre: 50 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1500,
     ingredients: [
-      { nom: "Rhum blanc agricole 50°", qte: 1, unite: "L", rayon: "rhum" },
-      { nom: "Pêches bien mûres et juteuses", qte: 3, unite: "", rayon: "fruits" },
+      { nom: "Rhum Isautier 40°", qte: 1, unite: "L", rayon: "rhum" },
+      { nom: "Pêche", qte: 3, unite: "", rayon: "fruits", note: "bien mûres et juteuses" },
       { nom: "Bâton de cannelle", qte: 1, unite: "", rayon: "epices" },
-      { nom: "Gousse de vanille (fendue)", qte: 1, unite: "", rayon: "epices" },
-      { nom: "Sucre de canne", qte: 150, qteMax: 180, unite: "g", rayon: "sucre", note: "selon que tu l'aimes sec ou sucré" }
+      { nom: "Gousse de vanille", qte: 1, unite: "", rayon: "epices", note: "fendue" },
+      { nom: "Cassonade", qte: 150, qteMax: 180, unite: "g", rayon: "sucre", note: "selon que tu l'aimes sec ou sucré" }
     ],
     macerationJours: { min: 60, max: 180 },
     etapes: [
@@ -280,16 +280,16 @@ window.RECETTES_INITIALES = [
     etiquetteIllustration: "poires, une petite bouteille de sirop d'érable, feuilles d'érable et bâtons de cannelle",
     nom: "Poire caramélisée vanille",
     emoji: "🍐",
-    rhum: { nom: "Rhum blanc agricole", degre: 50 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc agricole (40 à 50°)", qte: 70, unite: "cl", rayon: "rhum" },
-      { nom: "Poires bien mûres (William ou Comice, bio si possible)", qte: 2, unite: "", rayon: "fruits" },
-      { nom: "Gousse de vanille (fendue)", qte: 1, unite: "", rayon: "epices" },
-      { nom: "Sucre roux", qte: 2, qteMax: 3, unite: "c. à s.", rayon: "sucre" },
+      { nom: "Rhum Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
+      { nom: "Poire", qte: 2, unite: "", rayon: "fruits", note: "William ou Comice, bio si possible" },
+      { nom: "Gousse de vanille", qte: 1, unite: "", rayon: "epices", note: "fendue" },
+      { nom: "Cassonade", qte: 2, qteMax: 3, unite: "c. à s.", rayon: "sucre" },
       { nom: "Beurre", qte: 1, unite: "noisette", rayon: "frais" },
-      { nom: "Rhum ambré ou vieux", qte: 1, unite: "trait", rayon: "rhum", optionnel: true, note: "plus de rondeur" },
-      { nom: "Petit bâton de cannelle", qte: 1, unite: "", rayon: "epices", optionnel: true }
+      { nom: "Rhum vieux ou ambré", qte: 1, unite: "trait", rayon: "rhum", optionnel: true, note: "plus de rondeur" },
+      { nom: "Bâton de cannelle", qte: 1, unite: "", rayon: "epices", optionnel: true, note: "petit" }
     ],
     macerationJours: { min: 30, max: 45 },
     etapes: [
@@ -313,16 +313,16 @@ window.RECETTES_INITIALES = [
     etiquetteIllustration: "bananes entières et rondelles de banane flambées dans une poêle, avec une gousse de vanille",
     nom: "Banane flambée",
     emoji: "🔥",
-    rhum: { nom: "Rhum blanc agricole", degre: 50 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1000,
     ingredients: [
-      { nom: "Rhum blanc agricole 50-55° (Damoiseau, Charrette, réunionnais…)", qte: 70, unite: "cl", rayon: "rhum" },
-      { nom: "Bananes bien mûres", qte: 2, qteMax: 3, unite: "", rayon: "fruits" },
-      { nom: "Gousse de vanille (fendue)", qte: 1, unite: "", rayon: "epices" },
-      { nom: "Sucre de canne roux", qte: 100, unite: "g", rayon: "sucre", note: "ou 3 c. à s. de sirop de sucre de canne" },
-      { nom: "Citron vert non traité (zeste)", qte: 0.5, unite: "", rayon: "fruits" },
-      { nom: "Beurre (pour flamber)", qte: 1, unite: "noisette", rayon: "frais" },
-      { nom: "Petit bâton de cannelle", qte: 1, unite: "", rayon: "epices", optionnel: true, note: "très léger" },
+      { nom: "Rhum Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" },
+      { nom: "Banane", qte: 2, qteMax: 3, unite: "", rayon: "fruits", note: "bien mûres" },
+      { nom: "Gousse de vanille", qte: 1, unite: "", rayon: "epices", note: "fendue" },
+      { nom: "Cassonade", qte: 100, unite: "g", rayon: "sucre", note: "ou 3 c. à s. de sirop de sucre de canne" },
+      { nom: "Citron vert bio", qte: 0.5, unite: "", rayon: "fruits", note: "zeste uniquement" },
+      { nom: "Beurre", qte: 1, unite: "noisette", rayon: "frais", note: "pour flamber" },
+      { nom: "Bâton de cannelle", qte: 1, unite: "", rayon: "epices", optionnel: true, note: "petit, très léger" },
       { nom: "Rhum vieux ou ambré", qte: 1, unite: "trait", rayon: "rhum", optionnel: true, note: "pour la rondeur" }
     ],
     macerationJours: { min: 30, max: 180 },
@@ -347,13 +347,13 @@ window.RECETTES_INITIALES = [
     etiquetteIllustration: "marrons rôtis et gousses de vanille",
     nom: "Marron glacé",
     emoji: "🌰",
-    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1500,
     ingredients: [
-      { nom: "Rhum blanc Isautier 40°", qte: 1.5, unite: "L", rayon: "rhum" },
-      { nom: "Marrons glacés (ou brisures)", qte: 300, unite: "g", rayon: "epicerie" },
+      { nom: "Rhum Isautier 40°", qte: 1.5, unite: "L", rayon: "rhum" },
+      { nom: "Marrons glacés", qte: 300, unite: "g", rayon: "epicerie", note: "ou brisures" },
       { nom: "Poudre de vanille", qte: 1, unite: "c. à c.", rayon: "epices", note: "en gaze" },
-      { nom: "Sucre roux", qte: 50, unite: "g", rayon: "sucre" }
+      { nom: "Cassonade", qte: 50, unite: "g", rayon: "sucre" }
     ],
     macerationJours: { min: 45, max: 60 },
     etapes: [
@@ -375,17 +375,17 @@ window.RECETTES_INITIALES = [
     etiquetteIllustration: "tranches de pain d'épices, étoiles de badiane, bâtons de cannelle et clous de girofle",
     nom: "Pain d'épices",
     emoji: "🍞",
-    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    rhum: { nom: "Rhum Isautier", degre: 40 },
     volumeRef: 1500,
     ingredients: [
-      { nom: "Rhum blanc Isautier 40°", qte: 1.5, unite: "L", rayon: "rhum" },
+      { nom: "Rhum Isautier 40°", qte: 1.5, unite: "L", rayon: "rhum" },
       { nom: "Miel", qte: 130, unite: "g", rayon: "sucre" },
-      { nom: "Petits bâtons de cannelle", qte: 2, unite: "", rayon: "epices" },
-      { nom: "Étoiles de badiane", qte: 2, unite: "", rayon: "epices" },
-      { nom: "Clous de girofle", qte: 3, unite: "", rayon: "epices" },
+      { nom: "Bâton de cannelle", qte: 2, unite: "", rayon: "epices", note: "petits" },
+      { nom: "Étoile de badiane", qte: 2, unite: "", rayon: "epices" },
+      { nom: "Clou de girofle", qte: 3, unite: "", rayon: "epices" },
       { nom: "Gingembre frais", qte: 2.5, unite: "cm", rayon: "fruits" },
       { nom: "Muscade", qte: 1, unite: "pincée", rayon: "epices" },
-      { nom: "Orange (zeste)", qte: 1, unite: "", rayon: "fruits" },
+      { nom: "Orange bio", qte: 1, unite: "", rayon: "fruits", note: "zeste" },
       { nom: "Poudre de vanille", qte: 0.5, unite: "c. à c.", rayon: "epices", note: "en gaze" },
       { nom: "Pain d'épices", qte: 70, unite: "g", rayon: "epicerie", optionnel: true, note: "en gaze" },
       { nom: "Spray pain d'épices", qte: null, unite: "", rayon: "epicerie", note: "pour la finition" }

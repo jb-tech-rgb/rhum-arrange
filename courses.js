@@ -22,11 +22,9 @@ function familleUnite(u) {
   if (ul === "g" || ul === "kg") return "masse";
   return ul;
 }
+// Une ligne par article (même nom), quelles que soient les unités.
 function cleIngredient(i) {
-  const nom = sansAccent(String(i.nom).replace(/\([^)]*\)/g, ""))
-    .replace(/\b(bio|frais|fraiche|fraiches|bien|mur|murs|mure|mures)\b/g, "")
-    .replace(/[^a-z0-9]+/g, " ").trim();
-  return (i.rayon || "autre") + "|" + nom + "|" + familleUnite(i.unite);
+  return sansAccent(String(i.nom).replace(/\([^)]*\)/g, "")).replace(/[^a-z0-9°]+/g, " ").trim();
 }
 function enBase(q, u) {   // ml pour les volumes, g pour les masses, sinon tel quel
   const ul = (u || "").trim().toLowerCase();
@@ -52,36 +50,41 @@ function calculerListe() {
       const cle = cleIngredient(i);
       let l = lignes.get(cle);
       if (!l) {
-        l = { cle, nom: String(i.nom).replace(/\s*\((compléter|cuillères)[^)]*\)/gi, ""), rayon: i.rayon || "autre",
-          famille: familleUnite(i.unite), unite: i.unite || "", min: 0, max: 0, sansQte: false,
-          optionnel: true, recettes: [] };
+        l = { cle, nom: String(i.nom).trim(), rayon: i.rayon || "autre", parts: {}, sansQte: false, optionnel: true, recettes: [] };
         lignes.set(cle, l);
       }
       if (i.qte == null || i.qte === "") l.sansQte = true;
       else {
-        const mn = enBase(i.qte, i.unite) * facteur;
-        const mx = enBase(i.qteMax != null && i.qteMax !== "" ? i.qteMax : i.qte, i.unite) * facteur;
-        l.min += mn; l.max += mx;
+        const fam = familleUnite(i.unite);
+        const part = l.parts[fam] || (l.parts[fam] = { famille: fam, unite: i.unite || "", min: 0, max: 0 });
+        part.min += enBase(i.qte, i.unite) * facteur;
+        part.max += enBase(i.qteMax != null && i.qteMax !== "" ? i.qteMax : i.qte, i.unite) * facteur;
       }
       if (!i.optionnel) l.optionnel = false;
       if (!l.recettes.includes(r.nom)) l.recettes.push(r.nom);
     });
   });
   c.extras.forEach(e => lignes.set("extra|" + e.id, {
-    cle: "extra|" + e.id, nom: e.nom, rayon: e.rayon || "autre", extra: e.id, min: 0, max: 0, sansQte: true, recettes: []
+    cle: "extra|" + e.id, nom: e.nom, rayon: e.rayon || "autre", extra: e.id, parts: {}, sansQte: true, recettes: []
   }));
   return [...lignes.values()];
 }
-function texteLigne(l) {
-  if (!l.min) return "";
-  const a = texteBase(l.min, l.famille, l.unite), b = texteBase(l.max, l.famille, l.unite);
+function textePart(p) {
+  const a = texteBase(p.min, p.famille, p.unite), b = texteBase(p.max, p.famille, p.unite);
   if (a === b) return a;
   const ua = a.split(" ").slice(1).join(" "), ub = b.split(" ").slice(1).join(" ");
   return ua && ua === ub ? `${a.split(" ")[0]} à ${b}` : `${a} à ${b}`;
 }
+function texteLigne(l) {
+  // ordre : volumes, masses, puis le reste (pièces, cuillères…)
+  const ps = Object.values(l.parts || {}).filter(p => p.min > 0)
+    .sort((a, b) => ["vol", "masse"].indexOf(b.famille) - ["vol", "masse"].indexOf(a.famille));
+  return ps.map(textePart).join(" + ");
+}
 function bouteilles(l) {
-  if (l.rayon !== "rhum" || l.famille !== "vol" || l.min < 700) return "";
-  const n70 = Math.ceil(l.max / 700), n1 = Math.ceil(l.max / 1000);
+  const v = (l.parts || {}).vol;
+  if (l.rayon !== "rhum" || !v || v.min < 700) return "";
+  const n70 = Math.ceil(v.max / 700), n1 = Math.ceil(v.max / 1000);
   return `soit ${n70} bouteille${n70 > 1 ? "s" : ""} de 70 cl ou ${n1} de 1 L`;
 }
 

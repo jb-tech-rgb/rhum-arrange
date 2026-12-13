@@ -164,3 +164,7 @@ textarea { min-height: 90px; }
 .marque .filet { width: 170px; height: 2px; background: var(--accent-fonce); margin: 10px auto 6px; }
 .marque .sous { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
 .carte .titre { font-family: var(--serif); font-size: 1.08rem; }
+.catalogue { list-style: none; padding: 0; margin: 0; }
+.catalogue li { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+.catalogue input { flex: 1; padding: 6px 8px; }
+.catalogue .aide { flex: 0 0 74px; text-align: right; }

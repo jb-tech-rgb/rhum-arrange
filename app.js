@@ -4,7 +4,7 @@
 // Les données vivent dans le navigateur (localStorage). Une seule clé, versionnée,
 // pour pouvoir ajouter plus tard les macérations (étape 2), les courses (étape 3)…
 const CLE = "rhum-arrange.donnees";
-const VERSION = 5;
+const VERSION = 6;
 
 function chargerDonnees() {
   try {
@@ -64,6 +64,20 @@ function migrer(d) {
       if (!r.etiquetteIllustration) r.etiquetteIllustration = ini.etiquetteIllustration;
     }
   }
+  if ((d.version || 1) < 6) {
+    // v6 : noms d'ingrédients harmonisés (un seul nom par article, la précision passe en note)
+    const MAP = window.NORMALISATION_INGREDIENTS || {};
+    d.recettes.forEach(r => {
+      let rhumChange = false;
+      (r.ingredients || []).forEach(i => {
+        const n = MAP[i.nom]; if (!n) return;
+        if (i.rayon === "rhum" && n[0] === "Rhum Isautier 40°") rhumChange = true;
+        i.nom = n[0];
+        if (n[1]) i.note = i.note ? `${n[1]}, ${i.note}` : n[1];
+      });
+      if (rhumChange) r.rhum = { nom: "Rhum Isautier", degre: 40 };
+    });
+  }
   d.version = VERSION;
   return d;
 }
@@ -108,6 +122,19 @@ function tousLesTags() {
   const s = new Set(["gourmand", "fruité", "épicé", "agrumes", "frais", "tropical", "caramélisé"]);
   donnees.recettes.forEach(r => (r.tags || []).forEach(t => s.add(t)));
   return [...s].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+// Catalogue d'ingrédients : tous les articles utilisés dans les recettes, avec leur rayon.
+function catalogue() {
+  const c = new Map();
+  donnees.recettes.forEach(r => (r.ingredients || []).forEach(i => {
+    if (!i.nom) return;
+    const k = sansAccent(i.nom.trim());
+    const e = c.get(k) || { nom: i.nom.trim(), rayon: i.rayon || "autre", recettes: [] };
+    if (!e.recettes.includes(r.nom)) e.recettes.push(r.nom);
+    c.set(k, e);
+  }));
+  return [...c.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 }
 
 function formatDuree(j) {
@@ -312,7 +339,7 @@ function ligneIngredient(i = {}) {
       <input name="qte" type="number" step="any" inputmode="decimal" placeholder="Qté" value="${i.qte ?? ""}">
       <input name="qteMax" type="number" step="any" inputmode="decimal" placeholder="à…" value="${i.qteMax ?? ""}">
       <select name="unite">${unites.map(u => `<option value="${esc(u)}" ${u === (i.unite || "") ? "selected" : ""}>${esc(u || "pièce")}</option>`).join("")}</select>
-      <input name="nom" placeholder="Ingrédient" value="${esc(i.nom || "")}">
+      <input name="nom" placeholder="Ingrédient" list="catalogue-ingredients" value="${esc(i.nom || "")}">
       <button type="button" class="x" title="Retirer">✕</button>
       <div class="detail">
         <select name="rayon" style="width:auto">${Object.entries(RAYONS).map(([k, v]) => `<option value="${k}" ${k === (i.rayon || "fruits") ? "selected" : ""}>${v}</option>`).join("")}</select>
@@ -349,6 +376,8 @@ function ecranFormulaire(id) {
 
       <label>Ingrédients</label>
       <p class="aide">Qté, puis « à… » si c'est une fourchette (ex. 2 à 3). Le rayon servira pour la liste de courses.</p>
+      <datalist id="catalogue-ingredients">${catalogue().map(e => `<option value="${esc(e.nom)}">`).join("")}</datalist>
+      <p class="aide">Choisis de préférence un ingrédient déjà connu dans la liste proposée : la liste de courses les additionne. Mets les détails (« fendue », « bien mûres »…) dans « précision ».</p>
       <div id="ingredients">${(r.ingredients || []).map(ligneIngredient).join("")}</div>
       <button type="button" class="second petit" id="ajout-ingr">+ Ingrédient</button>
 
@@ -381,7 +410,14 @@ function ecranFormulaire(id) {
     </form>
   `;
   const zone = document.getElementById("ingredients");
-  const brancher = () => zone.querySelectorAll(".x").forEach(b => b.onclick = () => b.closest(".ligne-ingr").remove());
+  const cat = catalogue();
+  const brancher = () => {
+    zone.querySelectorAll(".x").forEach(b => b.onclick = () => b.closest(".ligne-ingr").remove());
+    zone.querySelectorAll("[name=nom]").forEach(inp => inp.onchange = () => {
+      const e = cat.find(x => sansAccent(x.nom) === sansAccent(inp.value.trim()));
+      if (e) { inp.value = e.nom; inp.closest(".ligne-ingr").querySelector("[name=rayon]").value = e.rayon; }
+    });
+  };
   brancher();
   document.getElementById("ajout-ingr").addEventListener("click", () => {
     zone.insertAdjacentHTML("beforeend", ligneIngredient()); brancher();
@@ -442,6 +478,16 @@ function ecranReglages() {
         <label class="bouton second" style="margin:0;color:var(--accent)">📂 Importer une sauvegarde<input type="file" id="importer" accept=".json,application/json" hidden></label>
       </div>
     </div>
+    <h2>Ingrédients</h2>
+    <div class="bloc">
+      <p>Tous les ingrédients de tes recettes. Renomme-en un pour le changer partout ; donne-lui le nom d'un autre pour les fusionner (ils seront additionnés dans la liste de courses).</p>
+      <ul class="catalogue">
+        ${catalogue().map(e => `<li>
+          <input value="${esc(e.nom)}" data-article="${esc(e.nom)}">
+          <span class="aide">${e.recettes.length} recette${e.recettes.length > 1 ? "s" : ""}</span>
+        </li>`).join("")}
+      </ul>
+    </div>
     <h2>Génération d'étiquettes (Gemini)</h2>
     <div class="bloc">
       <p><strong>Facultatif et payant.</strong> Google ne propose aucune offre gratuite pour générer des images via l'API (environ 0,03 à 0,13 $ par image). <strong>Laisse ce champ vide pour rester 100 % gratuit</strong> : le bouton « Préparer pour Gemini » de chaque recette passe par ton appli Gemini habituelle.</p>
@@ -462,6 +508,16 @@ function ecranReglages() {
     </div>
     <p class="aide">${donnees.recettes.length} recettes · ${donnees.macerations.length} bocaux · version ${VERSION}</p>
   `;
+  $app.querySelectorAll("[data-article]").forEach(inp => inp.addEventListener("change", () => {
+    const ancien = inp.dataset.article, nouveau = inp.value.trim();
+    if (!nouveau || nouveau === ancien) { inp.value = ancien; return; }
+    const cible = catalogue().find(e => sansAccent(e.nom) === sansAccent(nouveau));
+    let n = 0;
+    donnees.recettes.forEach(r => (r.ingredients || []).forEach(i => {
+      if (sansAccent(i.nom) === sansAccent(ancien)) { i.nom = cible ? cible.nom : nouveau; if (cible) i.rayon = cible.rayon; n++; }
+    }));
+    sauver(); toast(cible ? `Fusionné avec « ${cible.nom} » (${n})` : `Renommé dans ${n} recette(s)`); ecranReglages();
+  }));
   document.getElementById("gemini-ok").addEventListener("click", () => {
     const cle = document.getElementById("gemini-cle").value.trim();
     if (cle) localStorage.setItem("rhum-arrange.gemini-cle", cle); else localStorage.removeItem("rhum-arrange.gemini-cle");
