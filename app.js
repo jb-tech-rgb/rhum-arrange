@@ -1,0 +1,427 @@
+"use strict";
+
+// ---------- Stockage ----------
+// Les données vivent dans le navigateur (localStorage). Une seule clé, versionnée,
+// pour pouvoir ajouter plus tard les macérations (étape 2), les courses (étape 3)…
+const CLE = "rhum-arrange.donnees";
+const VERSION = 1;
+
+function chargerDonnees() {
+  try {
+    const brut = localStorage.getItem(CLE);
+    if (brut) {
+      const d = JSON.parse(brut);
+      if (d && Array.isArray(d.recettes)) return migrer(d);
+    }
+  } catch (e) { console.warn("Données illisibles, on repart des recettes de base", e); }
+  return { version: VERSION, recettes: copie(window.RECETTES_INITIALES), macerations: [], courses: [] };
+}
+function migrer(d) {
+  d.version = VERSION;
+  d.macerations = d.macerations || [];
+  d.courses = d.courses || [];
+  return d;
+}
+function sauver() { localStorage.setItem(CLE, JSON.stringify(donnees)); }
+function copie(x) { return JSON.parse(JSON.stringify(x)); }
+
+let donnees = chargerDonnees();
+sauver();
+
+const etat = {
+  recherche: "",
+  tags: new Set(),
+  volume: Number(localStorage.getItem("rhum-arrange.volume")) || 0 // 0 = volume de la recette
+};
+
+// ---------- Outils ----------
+const $app = document.getElementById("app");
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function sansAccent(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+function slug(s) { return sansAccent(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recette"; }
+function idUnique(base) {
+  let id = slug(base), i = 2;
+  while (donnees.recettes.some(r => r.id === id)) id = slug(base) + "-" + i++;
+  return id;
+}
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+function tousLesTags() {
+  const s = new Set(["gourmand", "fruité", "épicé", "agrumes", "frais", "tropical", "caramélisé"]);
+  donnees.recettes.forEach(r => (r.tags || []).forEach(t => s.add(t)));
+  return [...s].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+function formatDuree(j) {
+  if (!j) return "";
+  if (j % 30 === 0) return (j / 30) + " mois";
+  if (j % 7 === 0) return (j / 7) + " semaine" + (j / 7 > 1 ? "s" : "");
+  return j + " jour" + (j > 1 ? "s" : "");
+}
+function formatMaceration(m) {
+  if (!m || !m.min) return "—";
+  if (!m.max || m.max === m.min) return formatDuree(m.min);
+  if (m.min % 30 === 0 && m.max % 30 === 0) return `${m.min / 30} à ${m.max / 30} mois`;
+  if (m.min % 7 === 0 && m.max % 7 === 0 && m.max < 90) return `${m.min / 7} à ${m.max / 7} semaines`;
+  return `${formatDuree(m.min)} à ${formatDuree(m.max)}`;
+}
+function formatVolume(ml) {
+  if (ml >= 1000) return nombre(ml / 1000, 2) + " L";
+  return nombre(ml / 10, 1) + " cl";
+}
+function nombre(n, dec) {
+  const f = Math.pow(10, dec);
+  return String(Math.round(n * f) / f).replace(".", ",");
+}
+
+// ---------- Ajustement des quantités ----------
+const VOLUMES = { ml: 1, cl: 10, l: 1000 };
+function arrondiDemi(n) { return Math.max(0.5, Math.round(n * 2) / 2); }
+function fraction(n) {
+  const entier = Math.floor(n), reste = n - entier;
+  if (reste === 0) return String(entier);
+  if (Math.abs(reste - 0.5) < 0.01) return entier ? entier + " ½" : "½";
+  return nombre(n, 1);
+}
+// Renvoie le texte d'une quantité multipliée par "facteur".
+function quantite(q, unite, facteur) {
+  if (q == null || q === "") return "";
+  const u = (unite || "").trim();
+  const ul = u.toLowerCase();
+  const x = q * facteur;
+  if (VOLUMES[ul]) {
+    const ml = x * VOLUMES[ul];
+    return { txt: formatVolume(ml), unite: "" };
+  }
+  if (ul === "g" || ul === "kg") {
+    const g = ul === "kg" ? x * 1000 : x;
+    if (g >= 1000) return { txt: nombre(g / 1000, 2), unite: "kg" };
+    return { txt: String(g >= 50 ? Math.round(g / 5) * 5 : Math.round(g)), unite: "g" };
+  }
+  if (facteur === 1) return { txt: fraction(q), unite: u };
+  return { txt: fraction(arrondiDemi(x)), unite: u };
+}
+function texteQuantite(ing, facteur) {
+  const a = quantite(ing.qte, ing.unite, facteur);
+  if (!a) return "";
+  if (ing.qteMax != null && ing.qteMax !== "" && ing.qteMax !== ing.qte) {
+    const b = quantite(ing.qteMax, ing.unite, facteur);
+    if (a.unite === b.unite) return `${a.txt} à ${b.txt}${b.unite ? " " + b.unite : ""}`;
+    return `${a.txt} ${a.unite} à ${b.txt} ${b.unite}`.trim();
+  }
+  return `${a.txt}${a.unite ? " " + a.unite : ""}`;
+}
+
+// ---------- Écrans ----------
+function ecranListe() {
+  const tags = tousLesTags();
+  const q = sansAccent(etat.recherche);
+  const recettes = donnees.recettes
+    .filter(r => [...etat.tags].every(t => (r.tags || []).includes(t)))
+    .filter(r => !q || sansAccent(r.nom + " " + (r.ingredients || []).map(i => i.nom).join(" ") + " " + (r.tags || []).join(" ")).includes(q))
+    .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+
+  $app.innerHTML = `
+    <input class="recherche" type="search" placeholder="Chercher une recette ou un ingrédient…" value="${esc(etat.recherche)}" id="recherche">
+    <div class="filtres">
+      ${tags.map(t => `<button class="puce ${etat.tags.has(t) ? "active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}
+    </div>
+    <div class="liste">
+      ${recettes.map(r => `
+        <a class="carte" href="#/recette/${encodeURIComponent(r.id)}">
+          <div class="emoji">${esc(r.emoji || "🍹")}</div>
+          <div>
+            <div class="titre">${esc(r.nom)}</div>
+            <div class="meta">${esc(r.rhum?.nom || "")}${r.rhum?.degre ? " " + r.rhum.degre + "°" : ""} · ${esc(formatMaceration(r.macerationJours))}</div>
+            <div>${(r.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+          </div>
+        </a>`).join("")}
+    </div>
+    ${recettes.length ? "" : `<p class="vide">Aucune recette ne correspond.</p>`}
+    <a href="#/nouvelle" class="bouton flottant" aria-label="Nouvelle recette">+</a>
+  `;
+  const champ = document.getElementById("recherche");
+  champ.addEventListener("input", e => {
+    etat.recherche = e.target.value;
+    const pos = e.target.selectionStart;
+    ecranListe();
+    const c = document.getElementById("recherche"); c.focus(); c.setSelectionRange(pos, pos);
+  });
+  $app.querySelectorAll("[data-tag]").forEach(b => b.addEventListener("click", () => {
+    const t = b.dataset.tag;
+    etat.tags.has(t) ? etat.tags.delete(t) : etat.tags.add(t);
+    ecranListe();
+  }));
+}
+
+function ecranRecette(id) {
+  const r = donnees.recettes.find(x => x.id === id);
+  if (!r) return introuvable();
+  const ref = r.volumeRef || 1000;
+  const cible = etat.volume || ref;
+  const facteur = cible / ref;
+  const choix = [500, 700, 1000, 1500, 2000, 3000];
+
+  $app.innerHTML = `
+    <a href="#/">← Toutes les recettes</a>
+    <h1>${esc(r.emoji || "🍹")} ${esc(r.nom)}</h1>
+    <div>${(r.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <div class="infos" style="margin-top:8px">
+      <span>🥃 ${esc(r.rhum?.nom || "")}${r.rhum?.degre ? " " + r.rhum.degre + "°" : ""}</span>
+      <span>⏳ ${esc(formatMaceration(r.macerationJours))}</span>
+      <span>🫙 recette prévue pour ${formatVolume(ref)}</span>
+    </div>
+
+    <h2>Volume voulu</h2>
+    <div class="bloc">
+      <div class="volume">
+        ${choix.map(v => `<button class="puce ${Math.round(cible) === v ? "active" : ""}" data-vol="${v}">${formatVolume(v)}</button>`).join("")}
+        <span class="ligne" style="flex:0 0 auto;align-items:center;gap:4px">
+          <input type="number" inputmode="decimal" min="0.1" step="0.1" id="vol-perso" value="${nombre(cible / 1000, 2).replace(",", ".")}"> L
+        </span>
+      </div>
+      ${facteur !== 1 ? `<p class="aide">Quantités multipliées par ${nombre(facteur, 2)} et arrondies. <a href="#" id="vol-reset">Revenir à la recette d'origine</a></p>` : ""}
+    </div>
+
+    <h2>Ingrédients</h2>
+    <div class="bloc">
+      <ul class="ingr">
+        ${(r.ingredients || []).map(i => `
+          <li><span class="q">${esc(texteQuantite(i, facteur))}</span>
+            <span>${esc(i.nom)}${i.optionnel ? ` <span class="opt">(facultatif)</span>` : ""}${i.note ? `<br><span class="opt">${esc(i.note)}</span>` : ""}</span></li>`).join("")}
+      </ul>
+    </div>
+
+    ${(r.etapes || []).length ? `<h2>Préparation</h2><div class="bloc"><ol class="etapes">${r.etapes.map(e => `<li>${esc(e)}</li>`).join("")}</ol></div>` : ""}
+    ${(r.suivi || []).length ? `<h2>Suivi de la macération</h2><div class="bloc"><ul class="suivi">${r.suivi.map(s => `<li><strong>Jour ${esc(s.jour)}</strong> (${esc(formatDuree(Number(s.jour)))}) : ${esc(s.action)}</li>`).join("")}</ul></div>` : ""}
+    ${r.notes ? `<h2>Notes</h2><div class="bloc note">${esc(r.notes)}</div>` : ""}
+
+    <div class="actions">
+      <a class="bouton" href="#/modifier/${encodeURIComponent(r.id)}">✏️ Modifier</a>
+      <button class="second" id="dupliquer">Dupliquer</button>
+      <button class="danger" id="supprimer">Supprimer</button>
+    </div>
+  `;
+  const choisir = v => { etat.volume = v === ref ? 0 : v; localStorage.setItem("rhum-arrange.volume", etat.volume); ecranRecette(id); };
+  $app.querySelectorAll("[data-vol]").forEach(b => b.addEventListener("click", () => choisir(Number(b.dataset.vol))));
+  document.getElementById("vol-perso").addEventListener("change", e => {
+    const l = parseFloat(String(e.target.value).replace(",", "."));
+    if (l > 0) choisir(Math.round(l * 1000));
+  });
+  const reset = document.getElementById("vol-reset");
+  if (reset) reset.addEventListener("click", e => { e.preventDefault(); choisir(ref); });
+  document.getElementById("dupliquer").addEventListener("click", () => {
+    const c = copie(r); c.nom = r.nom + " (copie)"; c.id = idUnique(c.nom);
+    donnees.recettes.push(c); sauver(); location.hash = "#/modifier/" + encodeURIComponent(c.id);
+  });
+  document.getElementById("supprimer").addEventListener("click", () => {
+    const b = document.getElementById("supprimer");
+    if (b.dataset.confirme) {
+      donnees.recettes = donnees.recettes.filter(x => x.id !== id); sauver();
+      toast("Recette supprimée"); location.hash = "#/";
+    } else { b.dataset.confirme = "1"; b.textContent = "Confirmer la suppression"; }
+  });
+}
+
+function introuvable() {
+  $app.innerHTML = `<p class="vide">Recette introuvable. <a href="#/">Retour</a></p>`;
+}
+
+// ---------- Formulaire ----------
+const UNITES = ["", "cl", "L", "ml", "g", "kg", "c. à s.", "c. à c.", "gousse", "bâton", "sachets", "tranche", "bouquet", "noisette", "trait", "pincée"];
+const RAYONS = { rhum: "Rhum / alcool", fruits: "Fruits & légumes", epices: "Épices", sucre: "Sucres & sirops", frais: "Frais", epicerie: "Épicerie" };
+
+function ligneIngredient(i = {}) {
+  const unites = UNITES.includes(i.unite || "") ? UNITES : [...UNITES, i.unite];
+  return `
+    <div class="ligne-ingr">
+      <input name="qte" type="number" step="any" inputmode="decimal" placeholder="Qté" value="${i.qte ?? ""}">
+      <input name="qteMax" type="number" step="any" inputmode="decimal" placeholder="à…" value="${i.qteMax ?? ""}">
+      <select name="unite">${unites.map(u => `<option value="${esc(u)}" ${u === (i.unite || "") ? "selected" : ""}>${esc(u || "pièce")}</option>`).join("")}</select>
+      <input name="nom" placeholder="Ingrédient" value="${esc(i.nom || "")}">
+      <button type="button" class="x" title="Retirer">✕</button>
+      <div class="detail">
+        <select name="rayon" style="width:auto">${Object.entries(RAYONS).map(([k, v]) => `<option value="${k}" ${k === (i.rayon || "fruits") ? "selected" : ""}>${v}</option>`).join("")}</select>
+        <label style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" name="optionnel" ${i.optionnel ? "checked" : ""}> facultatif</label>
+        <input name="note" placeholder="précision" value="${esc(i.note || "")}">
+      </div>
+    </div>`;
+}
+
+function ecranFormulaire(id) {
+  const existante = id ? donnees.recettes.find(x => x.id === id) : null;
+  if (id && !existante) return introuvable();
+  const r = existante || {
+    nom: "", emoji: "🍹", rhum: { nom: "Rhum blanc Isautier", degre: 40 }, volumeRef: 1000,
+    ingredients: [{ nom: "Rhum blanc Isautier 40°", qte: 70, unite: "cl", rayon: "rhum" }, {}],
+    macerationJours: { min: 90, max: 90 }, etapes: [], suivi: [], tags: [], notes: ""
+  };
+  const m = r.macerationJours || {};
+
+  $app.innerHTML = `
+    <a href="${existante ? "#/recette/" + encodeURIComponent(r.id) : "#/"}">← Annuler</a>
+    <h1>${existante ? "Modifier la recette" : "Nouvelle recette"}</h1>
+    <form id="form">
+      <div class="ligne">
+        <div style="flex:0 0 70px"><label>Emoji</label><input name="emoji" value="${esc(r.emoji || "")}"></div>
+        <div><label>Nom</label><input name="nom" required value="${esc(r.nom)}"></div>
+      </div>
+      <div class="ligne">
+        <div><label>Rhum de base</label><input name="rhumNom" value="${esc(r.rhum?.nom || "")}"></div>
+        <div style="flex:0 0 90px"><label>Degré</label><input name="rhumDegre" type="number" step="any" value="${esc(r.rhum?.degre ?? "")}"></div>
+      </div>
+      <label>Volume final du bocal pour ces quantités (en litres)</label>
+      <input name="volumeRef" type="number" step="0.05" min="0.1" value="${(r.volumeRef || 1000) / 1000}">
+
+      <label>Ingrédients</label>
+      <p class="aide">Qté, puis « à… » si c'est une fourchette (ex. 2 à 3). Le rayon servira pour la liste de courses.</p>
+      <div id="ingredients">${(r.ingredients || []).map(ligneIngredient).join("")}</div>
+      <button type="button" class="second petit" id="ajout-ingr">+ Ingrédient</button>
+
+      <label>Durée de macération (jours)</label>
+      <div class="ligne">
+        <input name="macMin" type="number" min="0" placeholder="mini" value="${m.min ?? ""}">
+        <input name="macMax" type="number" min="0" placeholder="maxi" value="${m.max ?? ""}">
+      </div>
+      <p class="aide">30 jours = 1 mois, 90 jours = 3 mois.</p>
+
+      <label>Tags (séparés par des virgules)</label>
+      <input name="tags" value="${esc((r.tags || []).join(", "))}" placeholder="gourmand, fruité, épicé…">
+      <p class="aide">Existants : ${tousLesTags().map(esc).join(", ")}</p>
+
+      <label>Préparation (une étape par ligne)</label>
+      <textarea name="etapes" rows="6">${esc((r.etapes || []).join("\n"))}</textarea>
+
+      <label>Rappels de suivi (une ligne par rappel : « jour : action »)</label>
+      <textarea name="suivi" rows="4" placeholder="15 : goûter et retirer la cannelle">${esc((r.suivi || []).map(s => `${s.jour} : ${s.action}`).join("\n"))}</textarea>
+
+      <label>Notes</label>
+      <textarea name="notes" rows="4">${esc(r.notes || "")}</textarea>
+
+      <div class="actions"><button type="submit">Enregistrer</button></div>
+    </form>
+  `;
+  const zone = document.getElementById("ingredients");
+  const brancher = () => zone.querySelectorAll(".x").forEach(b => b.onclick = () => b.closest(".ligne-ingr").remove());
+  brancher();
+  document.getElementById("ajout-ingr").addEventListener("click", () => {
+    zone.insertAdjacentHTML("beforeend", ligneIngredient()); brancher();
+  });
+
+  document.getElementById("form").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; };
+    const ingredients = [...zone.querySelectorAll(".ligne-ingr")].map(l => {
+      const g = n => l.querySelector(`[name=${n}]`);
+      const ing = { nom: g("nom").value.trim(), qte: num(g("qte").value), unite: g("unite").value, rayon: g("rayon").value };
+      const mx = num(g("qteMax").value); if (mx != null) ing.qteMax = mx;
+      if (g("optionnel").checked) ing.optionnel = true;
+      if (g("note").value.trim()) ing.note = g("note").value.trim();
+      return ing;
+    }).filter(i => i.nom);
+    const nouvelle = {
+      ...r,
+      nom: f.nom.value.trim(),
+      emoji: f.emoji.value.trim() || "🍹",
+      rhum: { nom: f.rhumNom.value.trim(), degre: num(f.rhumDegre.value) },
+      volumeRef: Math.round((num(f.volumeRef.value) || 1) * 1000),
+      ingredients,
+      macerationJours: { min: num(f.macMin.value) || 0, max: num(f.macMax.value) || num(f.macMin.value) || 0 },
+      tags: f.tags.value.split(",").map(t => t.trim().toLowerCase()).filter(Boolean),
+      etapes: f.etapes.value.split("\n").map(s => s.trim()).filter(Boolean),
+      suivi: f.suivi.value.split("\n").map(s => s.trim()).filter(Boolean).map(s => {
+        const mm = s.match(/^(\d+)\s*[:\-–]\s*(.*)$/);
+        return mm ? { jour: Number(mm[1]), action: mm[2] } : { jour: 0, action: s };
+      }),
+      notes: f.notes.value.trim()
+    };
+    if (existante) {
+      donnees.recettes[donnees.recettes.indexOf(existante)] = nouvelle;
+    } else {
+      nouvelle.id = idUnique(nouvelle.nom);
+      donnees.recettes.push(nouvelle);
+    }
+    sauver();
+    toast("Recette enregistrée");
+    location.hash = "#/recette/" + encodeURIComponent(nouvelle.id);
+  });
+}
+
+// ---------- Réglages : sauvegarde / import ----------
+function ecranReglages() {
+  $app.innerHTML = `
+    <a href="#/">← Retour</a>
+    <h1>Réglages</h1>
+    <h2>Sauvegarde</h2>
+    <div class="bloc">
+      <p>Tes recettes sont enregistrées dans ce navigateur, sur cet appareil. Pense à faire une sauvegarde de temps en temps, ou pour passer du téléphone au PC.</p>
+      <div class="actions">
+        <button id="exporter">💾 Télécharger une sauvegarde</button>
+        <label class="bouton second" style="margin:0;color:var(--accent)">📂 Importer une sauvegarde<input type="file" id="importer" accept=".json,application/json" hidden></label>
+      </div>
+    </div>
+    <h2>Recettes de base</h2>
+    <div class="bloc">
+      <p>Rajoute les recettes d'origine qui manquent (celles supprimées par erreur). Tes recettes modifiées ne sont pas touchées.</p>
+      <div class="actions"><button class="second" id="restaurer">Rajouter les recettes manquantes</button></div>
+    </div>
+    <p class="aide">${donnees.recettes.length} recettes · version ${VERSION}</p>
+  `;
+  document.getElementById("exporter").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `rhum-arrange-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  document.getElementById("importer").addEventListener("change", async e => {
+    const fichier = e.target.files[0]; if (!fichier) return;
+    try {
+      const d = JSON.parse(await fichier.text());
+      if (!Array.isArray(d.recettes)) throw new Error("format");
+      let ajout = 0, maj = 0;
+      d.recettes.forEach(r => {
+        const i = donnees.recettes.findIndex(x => x.id === r.id);
+        if (i >= 0) { donnees.recettes[i] = r; maj++; } else { donnees.recettes.push(r); ajout++; }
+      });
+      if (Array.isArray(d.macerations)) donnees.macerations = d.macerations;
+      if (Array.isArray(d.courses)) donnees.courses = d.courses;
+      sauver();
+      toast(`${ajout} ajoutée(s), ${maj} mise(s) à jour`);
+      ecranReglages();
+    } catch (err) { toast("Fichier non reconnu"); }
+  });
+  document.getElementById("restaurer").addEventListener("click", () => {
+    let n = 0;
+    window.RECETTES_INITIALES.forEach(r => {
+      if (!donnees.recettes.some(x => x.id === r.id)) { donnees.recettes.push(copie(r)); n++; }
+    });
+    sauver(); toast(n ? `${n} recette(s) rajoutée(s)` : "Rien ne manquait"); ecranReglages();
+  });
+}
+
+// ---------- Navigation ----------
+function router() {
+  const [, ecran, param] = (location.hash || "#/").split("/");
+  const p = param ? decodeURIComponent(param) : null;
+  window.scrollTo(0, 0);
+  if (ecran === "recette") return ecranRecette(p);
+  if (ecran === "modifier") return ecranFormulaire(p);
+  if (ecran === "nouvelle") return ecranFormulaire(null);
+  if (ecran === "reglages") return ecranReglages();
+  ecranListe();
+}
+window.addEventListener("hashchange", router);
+router();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
