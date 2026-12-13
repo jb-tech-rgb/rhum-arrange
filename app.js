@@ -4,7 +4,7 @@
 // Les données vivent dans le navigateur (localStorage). Une seule clé, versionnée,
 // pour pouvoir ajouter plus tard les macérations (étape 2), les courses (étape 3)…
 const CLE = "rhum-arrange.donnees";
-const VERSION = 1;
+const VERSION = 2;
 
 function chargerDonnees() {
   try {
@@ -14,12 +14,29 @@ function chargerDonnees() {
       if (d && Array.isArray(d.recettes)) return migrer(d);
     }
   } catch (e) { console.warn("Données illisibles, on repart des recettes de base", e); }
-  return { version: VERSION, recettes: copie(window.RECETTES_INITIALES), macerations: [], courses: [] };
+  return migrer({ version: 1, recettes: copie(window.RECETTES_INITIALES), macerations: [], courses: [] });
 }
 function migrer(d) {
-  d.version = VERSION;
   d.macerations = d.macerations || [];
   d.courses = d.courses || [];
+  if ((d.version || 1) < 2) {
+    // v2 : recettes Marron glacé et Pain d'épices + bocaux lancés le 13/12/2026
+    ["marron-glace", "pain-epices"].forEach(id => {
+      const r = window.RECETTES_INITIALES.find(x => x.id === id);
+      if (r && !d.recettes.some(x => x.id === id)) d.recettes.push(copie(r));
+    });
+    (window.BOCAUX_A_AJOUTER || []).forEach(a => {
+      const r = d.recettes.find(x => x.id === a.recetteId);
+      const deja = d.macerations.some(b => b.id === a.id || (b.recetteId === a.recetteId && b.dateDebut === a.dateDebut));
+      if (!r || deja) return;
+      d.macerations.push({
+        id: a.id, recetteId: r.id, nom: r.nom, emoji: r.emoji || "🍹", dateDebut: a.dateDebut, volume: a.volume,
+        macerationJours: copie(r.macerationJours || { min: 90, max: 90 }), suivi: copie(r.suivi || []),
+        suiviFait: [], statut: "en-cours", journal: []
+      });
+    });
+  }
+  d.version = VERSION;
   return d;
 }
 function sauver() { localStorage.setItem(CLE, JSON.stringify(donnees)); majBadge(); }

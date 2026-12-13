@@ -321,5 +321,69 @@ window.RECETTES_INITIALES = [
     ],
     tags: ["gourmand", "fruité", "caramélisé"],
     notes: "Style Isautier. Filtrer avant de servir, ou garder les fruits pour la déco (attention à la conservation). Astuce : caraméliser du sucre à sec et le déglacer avec un peu de rhum."
+  },
+  {
+    id: "marron-glace",
+    nom: "Marron glacé",
+    emoji: "🌰",
+    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    volumeRef: 1500,
+    ingredients: [
+      { nom: "Rhum blanc Isautier 40°", qte: 1.5, unite: "L", rayon: "rhum" },
+      { nom: "Marrons glacés (ou brisures)", qte: 300, unite: "g", rayon: "epicerie" },
+      { nom: "Poudre de vanille", qte: 1, unite: "c. à c.", rayon: "epices", note: "en gaze" },
+      { nom: "Sucre roux", qte: 50, unite: "g", rayon: "sucre" }
+    ],
+    macerationJours: { min: 45, max: 60 },
+    etapes: [
+      "Émietter les marrons et dissoudre le sucre dans un peu de rhum.",
+      "Tout mettre dans la dame-jeanne, puis compléter avec le reste du rhum."
+    ],
+    suivi: [
+      { jour: 7, action: "Remuer (une à deux fois par semaine)." },
+      { jour: 45, action: "Goûter puis filtrer au filtre à café (le rhum sera trouble, c'est normal)." },
+      { jour: 70, action: "Après quelques semaines de repos en bouteille : prêt à déguster." }
+    ],
+    tags: ["gourmand"],
+    notes: "Recette élaborée le 13/12/2026, en dame-jeanne de 1,5 L. Filtrage vers fin janvier, puis repos quelques semaines en bouteille."
+  },
+  {
+    id: "pain-epices",
+    nom: "Pain d'épices",
+    emoji: "🍞",
+    rhum: { nom: "Rhum blanc Isautier", degre: 40 },
+    volumeRef: 1500,
+    ingredients: [
+      { nom: "Rhum blanc Isautier 40°", qte: 1.5, unite: "L", rayon: "rhum" },
+      { nom: "Miel", qte: 130, unite: "g", rayon: "sucre" },
+      { nom: "Petits bâtons de cannelle", qte: 2, unite: "", rayon: "epices" },
+      { nom: "Étoiles de badiane", qte: 2, unite: "", rayon: "epices" },
+      { nom: "Clous de girofle", qte: 3, unite: "", rayon: "epices" },
+      { nom: "Gingembre frais", qte: 2.5, unite: "cm", rayon: "fruits" },
+      { nom: "Muscade", qte: 1, unite: "pincée", rayon: "epices" },
+      { nom: "Orange (zeste)", qte: 1, unite: "", rayon: "fruits" },
+      { nom: "Poudre de vanille", qte: 0.5, unite: "c. à c.", rayon: "epices", note: "en gaze" },
+      { nom: "Pain d'épices", qte: 70, unite: "g", rayon: "epicerie", optionnel: true, note: "en gaze" },
+      { nom: "Spray pain d'épices", qte: null, unite: "", rayon: "epicerie", note: "pour la finition" }
+    ],
+    macerationJours: { min: 45, max: 60 },
+    etapes: [
+      "Dissoudre le miel dans un verre de rhum tiède.",
+      "Tout mettre dans la dame-jeanne, puis compléter avec le reste du rhum."
+    ],
+    suivi: [
+      { jour: 7, action: "Remuer (une à deux fois par semaine)." },
+      { jour: 18, action: "Retirer la badiane, les clous de girofle et le pain d'épices (entre 2 et 3 semaines)." },
+      { jour: 45, action: "Filtrer, puis ajuster au spray : 1 pulvérisation dans 10 cl, goûter, puis multiplier par 15 pour 1,5 L." }
+    ],
+    tags: ["gourmand", "épicé"],
+    notes: "Recette élaborée le 13/12/2026, en dame-jeanne de 1,5 L. Retrait des épices début janvier, filtrage vers fin janvier."
   }
+];
+
+// Bocaux lancés par Jb le 13/12/2026, ajoutés une seule fois à la mise à jour.
+window.BOCAUX_A_AJOUTER = [
+  { id: "b-2026-12-13-marron", recetteId: "marron-glace", dateDebut: "2026-12-13", volume: 1500 },
+  { id: "b-2026-12-13-pain-epices", recetteId: "pain-epices", dateDebut: "2026-12-13", volume: 1500 },
+  { id: "b-2026-12-13-banane", recetteId: "banane-flambee", dateDebut: "2026-12-13", volume: 1000 }
 ];
