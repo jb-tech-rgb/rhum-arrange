@@ -4,7 +4,7 @@
 // Les données vivent dans le navigateur (localStorage). Une seule clé, versionnée,
 // pour pouvoir ajouter plus tard les macérations (étape 2), les courses (étape 3)…
 const CLE = "rhum-arrange.donnees";
-const VERSION = 4;
+const VERSION = 5;
 
 function chargerDonnees() {
   try {
@@ -42,11 +42,7 @@ function migrer(d) {
     if (b && b.volume === 1000) b.volume = 3000;
   }
   if ((d.version || 1) < 4) {
-    // v4 : étiquettes de Jb rangées sur les recettes + fiche Poire sirop d'érable
-    if (!d.recettes.some(x => x.id === "poire-erable")) {
-      const p = window.RECETTES_INITIALES.find(x => x.id === "poire-erable");
-      if (p) d.recettes.push(copie(p));
-    }
+    // v4 : étiquettes de Jb rangées sur les recettes
     window.RECETTES_INITIALES.filter(x => x.etiquettes).forEach(ini => {
       const r = d.recettes.find(x => x.id === ini.id);
       if (!r) return;
@@ -54,6 +50,19 @@ function migrer(d) {
       if (!r.etiquetteTexte) r.etiquetteTexte = ini.etiquetteTexte;
       if (!r.etiquetteIllustration) r.etiquetteIllustration = ini.etiquetteIllustration;
     });
+  }
+  if ((d.version || 1) < 5) {
+    // v5 : l'étiquette « Poire - sirop d'érable » va sur Poire caramélisée vanille ;
+    // on retire la fiche provisoire « Poire sirop d'érable » si elle n'a pas été modifiée.
+    const prov = d.recettes.find(x => x.id === "poire-erable");
+    if (prov && /créée à partir de l'étiquette/.test(prov.notes || "")) d.recettes = d.recettes.filter(x => x !== prov);
+    const ini = window.RECETTES_INITIALES.find(x => x.id === "poire-caramelisee");
+    const r = d.recettes.find(x => x.id === "poire-caramelisee");
+    if (r && ini) {
+      r.etiquettes = { ...ini.etiquettes, ...(r.etiquettes || {}) };
+      if (!r.etiquetteTexte) r.etiquetteTexte = ini.etiquetteTexte;
+      if (!r.etiquetteIllustration) r.etiquetteIllustration = ini.etiquetteIllustration;
+    }
   }
   d.version = VERSION;
   return d;
@@ -429,7 +438,8 @@ function ecranReglages() {
     </div>
     <h2>Génération d'étiquettes (Gemini)</h2>
     <div class="bloc">
-      <p>Ta clé API Gemini reste uniquement sur cet appareil : elle n'est ni dans le code ni dans les sauvegardes.</p>
+      <p><strong>Facultatif et payant.</strong> Google ne propose aucune offre gratuite pour générer des images via l'API (environ 0,03 à 0,13 $ par image). <strong>Laisse ce champ vide pour rester 100 % gratuit</strong> : le bouton « Préparer pour Gemini » de chaque recette passe par ton appli Gemini habituelle.</p>
+      <p class="aide">Si tu mets une clé, elle reste uniquement sur cet appareil (ni dans le code, ni dans les sauvegardes).</p>
       <label>Clé API Gemini</label>
       <input id="gemini-cle" type="password" autocomplete="off" placeholder="AIza…" value="${esc(localStorage.getItem("rhum-arrange.gemini-cle") || "")}">
       <label>Modèle</label>

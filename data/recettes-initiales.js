@@ -275,6 +275,9 @@ window.RECETTES_INITIALES = [
   },
   {
     id: "poire-caramelisee",
+    etiquettes: { portrait: "etiquettes/poire-caramelisee-portrait.jpg", paysage: "etiquettes/poire-caramelisee-paysage.jpg" },
+    etiquetteTexte: "POIRE - SIROP D'ÉRABLE",
+    etiquetteIllustration: "poires, une petite bouteille de sirop d'érable, feuilles d'érable et bâtons de cannelle",
     nom: "Poire caramélisée vanille",
     emoji: "🍐",
     rhum: { nom: "Rhum blanc agricole", degre: 50 },
@@ -399,27 +402,6 @@ window.RECETTES_INITIALES = [
     ],
     tags: ["gourmand", "épicé"],
     notes: "Recette élaborée le 13/12/2026, en dame-jeanne de 1,5 L. Retrait des épices début janvier, filtrage vers fin janvier."
-  },
-  {
-    id: "poire-erable",
-    etiquettes: { portrait: "etiquettes/poire-erable-portrait.jpg", paysage: "etiquettes/poire-erable-paysage.jpg" },
-    etiquetteTexte: "POIRE - SIROP D'ÉRABLE",
-    etiquetteIllustration: "poires, une petite bouteille de sirop d'érable, feuilles d'érable et bâtons de cannelle",
-    nom: "Poire sirop d'érable",
-    emoji: "🍐",
-    rhum: { nom: "Rhum blanc", degre: 40 },
-    volumeRef: 1000,
-    ingredients: [
-      { nom: "Rhum blanc", qte: null, unite: "", rayon: "rhum" },
-      { nom: "Poires", qte: null, unite: "", rayon: "fruits" },
-      { nom: "Sirop d'érable", qte: null, unite: "", rayon: "sucre" },
-      { nom: "Bâton de cannelle", qte: null, unite: "", rayon: "epices" }
-    ],
-    macerationJours: { min: 0, max: 0 },
-    etapes: [],
-    suivi: [],
-    tags: ["gourmand", "fruité"],
-    notes: "Fiche créée à partir de l'étiquette : quantités et préparation à compléter (bouton Modifier)."
   }
 ];
 

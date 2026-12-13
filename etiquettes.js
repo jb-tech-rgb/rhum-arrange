@@ -168,10 +168,10 @@ function blocGeneration(r) {
       <p class="aide">Ces deux champs remplissent ton prompt habituel. Tes étiquettes Marron et Pain d'épices servent de modèle pour le style.</p>
       ${Object.entries(FORMATS_ETIQUETTE).map(([f, nom]) => `
         <div class="actions" style="margin:10px 0 0">
-          ${aCle ? `<button class="petit" data-generer="${f}">✨ Générer ${nom.toLowerCase()}</button>` : ""}
-          <button class="second petit" data-preparer="${f}">📋 Préparer pour l'appli Gemini (${nom.toLowerCase()})</button>
+          <button class="petit" data-preparer="${f}">📋 Préparer pour Gemini : ${nom.toLowerCase()}</button>
+          ${aCle ? `<button class="second petit" data-generer="${f}">✨ Générer ici (payant)</button>` : ""}
         </div>`).join("")}
-      ${aCle ? "" : `<p class="aide">Pour générer directement ici, ajoute ta clé Gemini dans les <a href="#/reglages">Réglages</a>.</p>`}
+      <p class="aide">« Préparer » est gratuit : il envoie tes étiquettes modèles et le prompt rempli à ton appli Gemini habituelle.</p>
       <div id="resultat-generation"></div>
     </details>`;
 }
@@ -188,8 +188,23 @@ function brancherGeneration(r, rafraichir) {
   $app.querySelectorAll("[data-preparer]").forEach(b => b.addEventListener("click", async () => {
     champs();
     const res = await preparerPourGemini(r, b.dataset.preparer);
-    if (res === "partage") toast("Choisis Gemini, colle le prompt (déjà copié) si besoin");
-    else if (res === "telecharge") toast("Prompt copié et images de référence téléchargées : envoie-les à Gemini");
+    if (res === "annule") return;
+    zone.innerHTML = `
+      <div class="bloc alerte" style="margin-top:10px">
+        <strong>Ensuite, dans Gemini (gratuit) :</strong>
+        <ol style="margin:6px 0 0;padding-left:20px">
+          <li>${res === "partage" ? "Tu as envoyé les 2 étiquettes modèles à Gemini." : "Joins les 2 étiquettes modèles qui viennent d'être téléchargées."}</li>
+          <li>Colle le prompt (il est déjà copié) et envoie.</li>
+          <li>Enregistre l'image obtenue, puis reviens ici : touche « ${(r.etiquettes || {})[b.dataset.preparer] ? "Remplacer" : "＋ Ajouter"} » dans la case ${b.dataset.preparer}.</li>
+        </ol>
+        <div class="actions" style="margin-bottom:0">
+          <a class="bouton petit" href="https://gemini.google.com/app" target="_blank" rel="noopener">Ouvrir Gemini ↗</a>
+          <button class="second petit" id="recopier">📋 Recopier le prompt</button>
+        </div>
+      </div>`;
+    document.getElementById("recopier").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(promptEtiquette(r, b.dataset.preparer)); toast("Prompt copié"); } catch { toast("Copie impossible"); }
+    });
   }));
   $app.querySelectorAll("[data-generer]").forEach(b => b.addEventListener("click", async () => {
     champs();
