@@ -1,6 +1,6 @@
 // Permet d'ouvrir l'appli sans réseau. Change VERSION à chaque mise à jour des fichiers.
-const VERSION = "rhum-v11";
-const FICHIERS = ["./", "index.html", "style.css", "app.js", "macerations.js", "courses.js", "etiquettes.js", "data/recettes-initiales.js", "data/normalisation.js",
+const VERSION = "rhum-v12";
+const FICHIERS = ["./", "index.html", "style.css", "app.js", "macerations.js", "courses.js", "etiquettes.js", "partage.js", "data/recettes-initiales.js", "data/normalisation.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon-maskable-512.png", "icons/bandeau.jpg"];
 
 self.addEventListener("install", e => {

@@ -14,7 +14,8 @@ function chargerDonnees() {
       if (d && Array.isArray(d.recettes)) return migrer(d);
     }
   } catch (e) { console.warn("Données illisibles, on repart des recettes de base", e); }
-  return migrer({ version: 1, recettes: copie(window.RECETTES_INITIALES), macerations: [], courses: [] });
+  // Première ouverture (nouvel appareil ou ami) : recettes de base, sans les bocaux de Jb.
+  return { version: VERSION, recettes: copie(window.RECETTES_INITIALES), macerations: [], courses: { selection: [], coches: [], extras: [] } };
 }
 function migrer(d) {
   d.macerations = d.macerations || [];
@@ -294,6 +295,7 @@ function ecranRecette(id) {
 
     <div class="actions">
       <a class="bouton" href="#/lancer/${encodeURIComponent(r.id)}">🫙 Lancer un bocal</a>
+      <button class="second" id="partager">📤 Partager</button>
       <button class="second" id="aux-courses">🛒 Aux courses (${formatVolume(cible)})</button>
       <a class="bouton second" href="#/modifier/${encodeURIComponent(r.id)}">✏️ Modifier</a>
       <button class="second" id="dupliquer">Dupliquer</button>
@@ -309,6 +311,7 @@ function ecranRecette(id) {
   const reset = document.getElementById("vol-reset");
   if (reset) reset.addEventListener("click", e => { e.preventDefault(); choisir(ref); });
   brancherEtiquettes(r, () => ecranRecette(id));
+  document.getElementById("partager").addEventListener("click", () => partagerRecette(r));
   document.getElementById("aux-courses").addEventListener("click", () => ajouterAuxCourses(r.id, cible));
   document.getElementById("dupliquer").addEventListener("click", () => {
     const c = copie(r); delete c.etiquettes; c.nom = r.nom + " (copie)"; c.id = idUnique(c.nom);
@@ -572,7 +575,8 @@ function ecranReglages() {
 
 // ---------- Navigation ----------
 function router() {
-  const [, ecran, param] = (location.hash || "#/").split("/");
+  const [, ecran, ...reste] = (location.hash || "#/").split("/");
+  const param = reste.join("/");
   const p = param ? decodeURIComponent(param) : null;
   window.scrollTo(0, 0);
   document.querySelectorAll("[data-onglet]").forEach(a => a.classList.toggle("actif",
@@ -586,6 +590,7 @@ function router() {
   if (ecran === "bocaux") return ecranBocaux();
   if (ecran === "bocal") return ecranBocal(p);
   if (ecran === "courses") return ecranCourses();
+  if (ecran === "partage") return ecranPartage(param);
   ecranListe();
 }
 window.addEventListener("hashchange", router);
