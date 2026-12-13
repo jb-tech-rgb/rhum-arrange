@@ -17,4 +17,5 @@ jobs:
           CLE="sb_publishable_LOuU43vaMy6Jwl2RZZmXAw_SDgsQZ2_"
           code=$(curl -s -o reponse.json -w "%{http_code}" -H "apikey: $CLE" "$URL/rest/v1/donnees?select=maj&limit=1")
           echo "HTTP $code"; cat reponse.json; echo
-          test "$code" = "200"
+          # 200, ou 401 « permission denied » (normal : la table est réservée aux comptes connectés)
+          test "$code" = "200" || grep -q '"42501"' reponse.json
