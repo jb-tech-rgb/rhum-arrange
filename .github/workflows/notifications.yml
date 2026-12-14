@@ -1,0 +1,26 @@
+# Chaque matin : envoie sur le téléphone de Jb les rappels du jour de ses bocaux.
+# Gratuit (dépôt public). Nécessite le secret SUPABASE_SECRET_KEY dans les réglages du dépôt.
+name: Notifications du matin
+on:
+  schedule:
+    - cron: "0 7 * * *"   # 8 h à Paris en hiver, 9 h en été
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Envoyer une notification de test même sans rappel"
+        type: boolean
+        default: true
+jobs:
+  notifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Envoyer les rappels
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          TEST: ${{ inputs.test }}
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ]; then echo "Secret SUPABASE_SECRET_KEY absent : rien à faire"; exit 0; fi
+          cd .github/scripts && npm install --no-save --silent web-push@3 && node notifier.mjs
