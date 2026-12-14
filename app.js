@@ -212,7 +212,7 @@ function ecranListe() {
 
   $app.innerHTML = `
     <div class="marque">
-      <img src="icons/bandeau.jpg" alt="">
+      <img src="icons/bandeau.png" alt="">
       <div class="nom">Les arrangés<br>de JB</div>
       <div class="filet"></div>
       <div class="sous">${donnees.recettes.length} recettes · ${donnees.macerations.filter(b => b.statut === "en-cours").length} bocaux en cours</div>

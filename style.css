@@ -1,24 +1,19 @@
 :root {
-  /* Couleurs des étiquettes « Les arrangés de JB » : kraft crème, bordeaux, vert palmier */
-  --fond: #f1e9da;
-  --carte: #fbf7ef;
-  --texte: #2e1a17;
-  --doux: #7a6458;
-  --accent: #7a1f2b;
-  --accent-fonce: #561520;
-  --vert: #2f4a2c;
-  --bord: #e2d4bd;
-  --tag: #e9dcc5;
-  --ok: #2f6b3a;
-  --danger: #a3302a;
-  --rayon: 14px;
+  /* Couleurs des étiquettes « Les arrangés de JB » : papier kraft crème, bordeaux, vert palmier */
+  --fond: #ece1cf;
+  --carte: #f6efe2;
+  --texte: #3a2320;
+  --doux: #806a5c;
+  --accent: #6e1a26;
+  --accent-fonce: #4f111b;
+  --vert: #3b5a34;
+  --bord: #d9c8ab;
+  --tag: #e3d4b9;
+  --ok: #3b5a34;
+  --danger: #9b2c26;
+  --rayon: 12px;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #1d1514; --carte: #2a1f1d; --texte: #f1e6d8; --doux: #bba595;
-    --accent: #d88b95; --accent-fonce: #e9a7ae; --vert: #9fc39a; --bord: #3d2d29; --tag: #3a2a26;
-  }
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -33,7 +28,6 @@ body {
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
   background: var(--accent-fonce); color: #fff;
 }
-@media (prefers-color-scheme: dark) { .barre { background: #3a1016; } }
 .barre a { color: #fff; text-decoration: none; }
 .logo { font-weight: 700; font-size: 1.15rem; }
 .icone { font-size: 1.3rem; padding: 4px 8px; }
@@ -159,7 +153,6 @@ textarea { min-height: 90px; }
 .marque { text-align: center; margin: 4px 0 14px; }
 .marque img { width: 160px; height: auto; display: block; margin: 0 auto -6px;
   -webkit-mask-image: radial-gradient(ellipse at center, #000 50%, transparent 72%); mask-image: radial-gradient(ellipse at center, #000 50%, transparent 72%); }
-@media (prefers-color-scheme: dark) { .marque img { opacity: .85; } }
 .marque .nom { font-family: var(--serif); font-weight: 700; font-size: 2rem; line-height: 1.05; color: var(--accent-fonce); }
 .marque .filet { width: 170px; height: 2px; background: var(--accent-fonce); margin: 10px auto 6px; }
 .marque .sous { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
@@ -190,3 +183,51 @@ textarea { min-height: 90px; }
 .erreur { color: var(--danger) !important; }
 .carte.idee .meta { margin: 2px 0 4px; }
 #photo-bocal { max-height: 280px; width: auto; margin: 0 auto; }
+
+
+/* =========================================================
+   Thème « papier kraft » (comme les étiquettes)
+   ========================================================= */
+body { background: var(--fond) url("icons/papier.jpg") repeat; background-size: 256px; }
+.barre {
+  background: #e2d3ba url("icons/papier-fonce.jpg") repeat; background-size: 256px;
+  color: var(--accent-fonce);
+  border-bottom: 2px solid var(--accent-fonce);
+  box-shadow: 0 3px 10px rgba(79, 17, 27, .10);
+}
+.barre a { color: var(--accent-fonce); }
+.onglets a { font-family: var(--serif); font-weight: 700; font-size: 1.02rem; opacity: .75; border-radius: 0; padding: 6px 8px 4px; border-bottom: 2px solid transparent; }
+.onglets a.actif { background: none; opacity: 1; border-bottom-color: var(--accent-fonce); }
+.icone { filter: sepia(1) saturate(2.5) hue-rotate(-25deg) brightness(.65); }
+
+.bloc, .carte, .tuile, .recherche {
+  background: var(--carte) url("icons/papier-clair.jpg") repeat; background-size: 256px;
+  border: 1px solid var(--bord);
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 2px 6px rgba(79, 17, 27, .06);
+}
+.carte { border-left: 3px solid var(--accent); }
+.carte .titre { color: var(--accent-fonce); }
+input, textarea, select { background: #fbf7ef; border-color: var(--bord); }
+input:focus, textarea:focus, select:focus { outline: 2px solid rgba(110, 26, 38, .25); border-color: var(--accent); }
+
+h1, h2 { letter-spacing: .01em; }
+h2 { display: flex; align-items: center; gap: 10px; }
+h2::after { content: ""; flex: 1; height: 1px; background: var(--accent-fonce); opacity: .35; }
+
+button, .bouton { border-radius: 999px; font-weight: 600; letter-spacing: .01em; }
+button.second, .bouton.second { background: rgba(255,255,255,.35); }
+.puce { background: rgba(255,255,255,.45); border-color: var(--bord); color: var(--accent-fonce); }
+.puce.active { background: var(--accent); color: #fff; }
+.tag { background: var(--tag); color: var(--accent-fonce); font-weight: 600; letter-spacing: .02em; text-transform: lowercase; }
+.jauge { background: var(--tag); }
+.jauge span, .barre-annee .piste span { background: linear-gradient(90deg, var(--vert), #5c7d4f); }
+.grand { color: var(--accent-fonce); }
+.alerte { background: #efe0c2; border-color: var(--accent); }
+.flottant { box-shadow: 0 4px 14px rgba(79, 17, 27, .35); }
+.marque img { width: 170px; -webkit-mask-image: none; mask-image: none; }
+.marque .sous { color: var(--vert); }
+.etoiles, .choix-etoiles button { color: #b07a1b; }
+.toast { background: var(--accent-fonce); color: #f6efe2; }
+.ingr .q { color: var(--accent-fonce); }
+.lien-x { color: var(--doux); }
+a { color: var(--accent); }

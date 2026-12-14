@@ -1,7 +1,7 @@
 // Permet d'ouvrir l'appli sans réseau. Change VERSION à chaque mise à jour des fichiers.
-const VERSION = "rhum-v16";
+const VERSION = "rhum-v17";
 const FICHIERS = ["./", "index.html", "style.css", "app.js", "macerations.js", "courses.js", "etiquettes.js", "partage.js", "sync.js", "notifications.js", "stats.js", "ia.js", "vendor/supabase.js", "data/supabase-config.js", "data/recettes-initiales.js", "data/normalisation.js",
-  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon-maskable-512.png", "icons/bandeau.jpg", "icons/badge-96.png"];
+  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon-maskable-512.png", "icons/bandeau.png", "icons/badge-96.png", "icons/papier.jpg", "icons/papier-fonce.jpg", "icons/papier-clair.jpg"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
