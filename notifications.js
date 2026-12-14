@@ -38,7 +38,7 @@ const Notifs = (() => {
     const { error } = await Sync.client.from("abonnements").upsert({ endpoint: abo.endpoint, abonnement: abo.toJSON(), appareil: navigator.userAgent.slice(0, 120) });
     if (error) throw error;
     localStorage.setItem("rhum-arrange.notifs", "1");
-    await reg.showNotification("Les arrangés de JB", { body: "Notifications activées ✅ Tu seras prévenu chaque matin quand un bocal a besoin de toi.", icon: "icons/icon-192.png", badge: "icons/icon-192.png" });
+    await reg.showNotification("Les arrangés de JB", { body: "Notifications activées ✅ Tu seras prévenu chaque matin quand un bocal a besoin de toi.", icon: "icons/icon-192.png", badge: "icons/badge-96.png" });
   }
 
   async function desactiver() {

@@ -1,7 +1,7 @@
 // Permet d'ouvrir l'appli sans réseau. Change VERSION à chaque mise à jour des fichiers.
-const VERSION = "rhum-v15";
+const VERSION = "rhum-v16";
 const FICHIERS = ["./", "index.html", "style.css", "app.js", "macerations.js", "courses.js", "etiquettes.js", "partage.js", "sync.js", "notifications.js", "stats.js", "ia.js", "vendor/supabase.js", "data/supabase-config.js", "data/recettes-initiales.js", "data/normalisation.js",
-  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon-maskable-512.png", "icons/bandeau.jpg"];
+  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon-maskable-512.png", "icons/bandeau.jpg", "icons/badge-96.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
@@ -28,7 +28,7 @@ self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || "Les arrangés de JB", {
-    body: d.body || "Un bocal a besoin de toi", icon: "icons/icon-192.png", badge: "icons/icon-192.png",
+    body: d.body || "Un bocal a besoin de toi", icon: "icons/icon-192.png", badge: "icons/badge-96.png",
     tag: d.tag || "rappels", data: { url: d.url || "./#/bocaux" }
   }));
 });
