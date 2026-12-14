@@ -2,9 +2,11 @@
 // Étape 2 : suivi des macérations (« bocaux »).
 // Un bocal = { id, recetteId, nom, emoji, dateDebut "AAAA-MM-JJ", volume (ml),
 //   macerationJours {min,max}, suivi [{jour, action}] (copie de la recette au lancement),
-//   suiviFait [index…], statut "en-cours" | "filtre" | "termine", journal [{id, date, texte, note, photoId}], noteFinale }
+//   suiviFait [index…], statut "en-cours" | "filtre" | "termine", journal [{id, date, texte}],
+//   photoId (photo de la couleur), noteFinale (1-5), verdict ("a-refaire" | "a-modifier" | "non"), aModifier (texte) }
 // Les photos sont rangées à part (IndexedDB) car trop lourdes pour le stockage simple.
 
+const VERDICTS = { "a-refaire": "👍 À refaire", "a-modifier": "✏️ À refaire en modifiant", "non": "👎 À ne pas refaire" };
 const STATUTS = { "en-cours": "En macération", "filtre": "Filtré / en bouteille", "termine": "Terminé (bu !)" };
 
 // ---------- Dates ----------
@@ -150,7 +152,7 @@ function ecranBocaux() {
     const i = infosBocal(b);
     const etatTxt = b.statut !== "en-cours" ? STATUTS[b.statut]
       : i.restant > 0 ? `J+${i.jour} · prêt ${dans(i.restant)}` : `J+${i.jour} · prêt à goûter ! 🎉`;
-    const note = b.noteFinale ? ` · <span class="etoiles">${etoiles(b.noteFinale)}</span>` : "";
+    const note = (b.noteFinale ? ` · <span class="etoiles">${etoiles(b.noteFinale)}</span>` : "") + (b.verdict ? ` · ${VERDICTS[b.verdict].split(" ")[0]}` : "");
     return `
       <a class="carte" href="#/bocal/${b.id}">
         <div class="emoji">${esc(b.emoji)}</div>
@@ -165,7 +167,7 @@ function ecranBocaux() {
   };
 
   $app.innerHTML = `
-    <h1>Mes bocaux</h1>
+    <div class="ligne" style="align-items:center"><h1 style="flex:1">Mes bocaux</h1><a class="bouton second petit" style="flex:0 0 auto" href="#/stats">📊 Statistiques</a></div>
     ${aFaire.length ? `
       <div class="bloc alerte">
         <strong>🔔 À faire</strong>
@@ -221,20 +223,31 @@ async function ecranBocal(id) {
         <div class="actions" style="margin-bottom:0"><button class="second petit" id="calendrier">📅 Ajouter à mon calendrier</button></div>
       </div>` : ""}
 
+    <h2>Couleur</h2>
+    <div class="bloc">
+      ${b.photoId ? `<img class="photo" id="photo-bocal" alt="Couleur du rhum">` : `<p class="aide" style="margin-top:0">Une photo pour garder la couleur du rhum.</p>`}
+      <label class="bouton second petit" style="display:inline-block;margin-top:8px;color:var(--accent)">📷 ${b.photoId ? "Changer la photo" : "Prendre la photo"}
+        <input type="file" id="photo-fichier" accept="image/*" hidden></label>
+    </div>
+
+    <h2>Bilan</h2>
+    <div class="bloc">
+      <label style="margin-top:0">Ma note</label>
+      <div class="choix-etoiles" id="etoiles">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}">${n <= (b.noteFinale || 0) ? "★" : "☆"}</button>`).join("")}</div>
+      <label>Verdict</label>
+      <div class="filtres" style="margin:0">
+        ${Object.entries(VERDICTS).map(([k, v]) => `<button type="button" class="puce ${b.verdict === k ? "active" : ""}" data-verdict="${k}">${v}</button>`).join("")}
+      </div>
+      <label>Ce que je changerais la prochaine fois</label>
+      <textarea id="a-modifier" rows="2" placeholder="Moins de sucre, retirer la cannelle plus tôt…">${esc(b.aModifier || "")}</textarea>
+    </div>
+
     <h2>Journal de dégustation</h2>
     <div class="bloc">
       <form id="journal">
-        <div class="ligne">
-          <div><label>Date</label><input type="date" name="date" value="${aujourdhui()}" required></div>
-          <div><label>Note</label>
-            <div class="choix-etoiles" id="etoiles">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}">☆</button>`).join("")}</div>
-          </div>
-        </div>
+        <label style="margin-top:0">Date</label><input type="date" name="date" value="${aujourdhui()}" required>
         <label>Ce que tu en penses</label>
-        <textarea name="texte" rows="3" placeholder="Couleur, arôme, trop sucré, à refaire…"></textarea>
-        <label class="bouton second petit" style="display:inline-block;margin-top:8px;color:var(--accent)">📷 Ajouter une photo
-          <input type="file" name="photo" accept="image/*" hidden></label>
-        <span class="aide" id="photo-ok"></span>
+        <textarea name="texte" rows="3" placeholder="Arôme, sucre, évolution…"></textarea>
         <div class="actions" style="margin-bottom:0"><button type="submit">Ajouter au journal</button></div>
       </form>
       <div id="entrees"></div>
@@ -258,31 +271,37 @@ async function ecranBocal(id) {
   const cal = document.getElementById("calendrier");
   if (cal) cal.addEventListener("click", () => telechargerCalendrier([b], "rhum-" + slug(b.nom)));
 
-  // Journal
-  let note = 0, photo = null;
-  const zoneEt = document.getElementById("etoiles");
-  const peindre = () => zoneEt.querySelectorAll("button").forEach(x => x.textContent = Number(x.dataset.n) <= note ? "★" : "☆");
-  zoneEt.querySelectorAll("button").forEach(x => x.addEventListener("click", () => { note = Number(x.dataset.n) === note ? 0 : Number(x.dataset.n); peindre(); }));
-  const form = document.getElementById("journal");
-  form.photo.addEventListener("change", async () => {
-    const f = form.photo.files[0]; if (!f) return;
-    document.getElementById("photo-ok").textContent = " préparation…";
-    try { photo = await reduirePhoto(f); document.getElementById("photo-ok").textContent = " ✓ photo prête"; }
-    catch { photo = null; document.getElementById("photo-ok").textContent = " photo illisible"; }
+  // Photo de la couleur (une seule par bocal)
+  const imgB = document.getElementById("photo-bocal");
+  if (imgB) photos.lire(b.photoId).then(d => { if (d) imgB.src = d; else imgB.remove(); }).catch(() => imgB.remove());
+  document.getElementById("photo-fichier").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const cle = b.id + "-couleur-" + Date.now().toString(36);
+      await photos.ecrire(cle, await reduirePhoto(f));
+      if (b.photoId) photos.effacer(b.photoId).catch(() => {});
+      b.photoId = cle; sauver(); toast("Photo enregistrée"); ecranBocal(id);
+    } catch { toast("Photo non enregistrée (stockage plein ?)"); }
   });
-  form.addEventListener("submit", async e => {
+
+  // Bilan
+  document.querySelectorAll("#etoiles button").forEach(x => x.addEventListener("click", () => {
+    const n = Number(x.dataset.n);
+    b.noteFinale = b.noteFinale === n ? 0 : n; sauver(); ecranBocal(id);
+  }));
+  $app.querySelectorAll("[data-verdict]").forEach(x => x.addEventListener("click", () => {
+    b.verdict = b.verdict === x.dataset.verdict ? "" : x.dataset.verdict; sauver(); ecranBocal(id);
+  }));
+  document.getElementById("a-modifier").addEventListener("change", e => { b.aModifier = e.target.value.trim(); sauver(); toast("Enregistré"); });
+
+  // Journal
+  const form = document.getElementById("journal");
+  form.addEventListener("submit", e => {
     e.preventDefault();
     const texte = form.texte.value.trim();
-    if (!texte && !note && !photo) return toast("Écris un mot, mets une note ou une photo");
-    const entree = { id: "j" + Date.now().toString(36), date: form.date.value, texte };
-    if (note) entree.note = note;
-    if (photo) {
-      entree.photoId = b.id + "-" + entree.id;
-      try { await photos.ecrire(entree.photoId, photo); } catch { delete entree.photoId; toast("Photo non enregistrée (stockage plein ?)"); }
-    }
+    if (!texte) return toast("Écris quelques mots");
     b.journal = b.journal || [];
-    b.journal.push(entree);
-    if (note) b.noteFinale = note;   // la dernière note donnée devient la note du bocal
+    b.journal.push({ id: "j" + Date.now().toString(36), date: form.date.value, texte });
     sauver(); toast("Ajouté au journal"); ecranBocal(id);
   });
 
@@ -310,6 +329,7 @@ async function ecranBocal(id) {
     const bt = document.getElementById("supprimer");
     if (!bt.dataset.confirme) { bt.dataset.confirme = "1"; bt.textContent = "Confirmer la suppression"; return; }
     (b.journal || []).forEach(j => j.photoId && photos.effacer(j.photoId).catch(() => {}));
+    if (b.photoId) photos.effacer(b.photoId).catch(() => {});
     donnees.macerations = donnees.macerations.filter(x => x.id !== id);
     sauver(); toast("Bocal supprimé"); location.hash = "#/bocaux";
   });

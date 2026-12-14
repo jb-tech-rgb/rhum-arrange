@@ -217,6 +217,7 @@ function ecranListe() {
       <div class="filet"></div>
       <div class="sous">${donnees.recettes.length} recettes · ${donnees.macerations.filter(b => b.statut === "en-cours").length} bocaux en cours</div>
     </div>
+    <a class="bouton bouton-idees" href="#/idees">✨ Trouver une nouvelle recette avec l'IA</a>
     <input class="recherche" type="search" placeholder="Chercher une recette ou un ingrédient…" value="${esc(etat.recherche)}" id="recherche">
     <div class="filtres">
       ${tags.map(t => `<button class="puce ${etat.tags.has(t) ? "active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}
@@ -294,7 +295,7 @@ function ecranRecette(id) {
 
     ${blocEtiquettes(r)}
 
-    ${bocauxRecette.length ? `<h2>Mes bocaux de cette recette</h2><div class="bloc"><ul class="suivi">${bocauxRecette.map(b => `<li><a href="#/bocal/${b.id}">${esc(formatVolume(b.volume))} lancé le ${esc(dateLisible(b.dateDebut))}</a> · ${esc(STATUTS[b.statut])}${b.noteFinale ? " · " + etoiles(b.noteFinale) : ""}</li>`).join("")}</ul></div>` : ""}
+    ${bocauxRecette.length ? `<h2>Mes bocaux de cette recette</h2><div class="bloc"><ul class="suivi">${bocauxRecette.map(b => `<li><a href="#/bocal/${b.id}">${esc(formatVolume(b.volume))} lancé le ${esc(dateLisible(b.dateDebut))}</a> · ${esc(STATUTS[b.statut])}${b.noteFinale ? ` · <span class="etoiles">${etoiles(b.noteFinale)}</span>` : ""}${b.verdict ? " · " + esc(VERDICTS[b.verdict]) : ""}${b.aModifier ? `<br><span class="opt">✏️ ${esc(b.aModifier)}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
 
     <div class="actions">
       <a class="bouton" href="#/lancer/${encodeURIComponent(r.id)}">🫙 Lancer un bocal</a>
@@ -476,6 +477,8 @@ function ecranReglages() {
     <h1>Réglages</h1>
     <h2>Synchro téléphone et PC</h2>
     <div class="bloc">${blocSync()}</div>
+    <h2>Notifications</h2>
+    <div class="bloc">${blocNotifs()}</div>
     <h2>Sauvegarde</h2>
     <div class="bloc">
       <p>Tes recettes, bocaux et photos sont enregistrés dans ce navigateur, sur cet appareil. Pense à faire une sauvegarde de temps en temps, ou pour passer du téléphone au PC.</p>
@@ -494,13 +497,14 @@ function ecranReglages() {
         </li>`).join("")}
       </ul>
     </div>
-    <h2>Génération d'étiquettes (Gemini)</h2>
+    <h2>Intelligence artificielle (Gemini)</h2>
     <div class="bloc">
-      <p><strong>Facultatif et payant.</strong> Google ne propose aucune offre gratuite pour générer des images via l'API (environ 0,03 à 0,13 $ par image). <strong>Laisse ce champ vide pour rester 100 % gratuit</strong> : le bouton « Préparer pour Gemini » de chaque recette passe par ton appli Gemini habituelle.</p>
-      <p class="aide">Si tu mets une clé, elle reste uniquement sur cet appareil (ni dans le code, ni dans les sauvegardes).</p>
+      <p>Ta clé Gemini sert aux <strong>idées et à l'écriture de recettes</strong> (onglet Recettes → ✨). C'est <strong>gratuit</strong> si la facturation n'est pas activée sur le projet Google de ta clé : le mieux est d'en créer une nouvelle dans un nouveau projet sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+      <p class="aide">La clé reste uniquement sur cet appareil (ni dans le code, ni dans la synchro). À saisir sur chaque appareil.</p>
       <label>Clé API Gemini</label>
       <input id="gemini-cle" type="password" autocomplete="off" placeholder="AIza…" value="${esc(localStorage.getItem("rhum-arrange.gemini-cle") || "")}">
-      <label>Modèle</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--texte)"><input type="checkbox" id="images-payantes" style="width:auto" ${localStorage.getItem("rhum-arrange.images-payantes") === "1" ? "checked" : ""}> Autoriser aussi la génération d'étiquettes ici (payante)</label>
+      <label>Modèle pour les étiquettes (payant)</label>
       <select id="gemini-modele">
         ${[["gemini-3.1-flash-image", "Nano Banana 2 (recommandé, ~0,07 $ l'image)"], ["gemini-3.1-flash-lite-image", "Nano Banana 2 Lite (moins cher, ~0,03 $)"], ["gemini-3-pro-image", "Nano Banana Pro (le plus précis, ~0,13 $)"]]
           .map(([v, t]) => `<option value="${v}" ${v === (localStorage.getItem("rhum-arrange.gemini-modele") || "gemini-3.1-flash-image") ? "selected" : ""}>${t}</option>`).join("")}
@@ -515,6 +519,7 @@ function ecranReglages() {
     <p class="aide">${donnees.recettes.length} recettes · ${donnees.macerations.length} bocaux · version ${VERSION}</p>
   `;
   brancherSync();
+  brancherNotifs();
   $app.querySelectorAll("[data-article]").forEach(inp => inp.addEventListener("change", () => {
     const ancien = inp.dataset.article, nouveau = inp.value.trim();
     if (!nouveau || nouveau === ancien) { inp.value = ancien; return; }
@@ -529,6 +534,8 @@ function ecranReglages() {
     const cle = document.getElementById("gemini-cle").value.trim();
     if (cle) localStorage.setItem("rhum-arrange.gemini-cle", cle); else localStorage.removeItem("rhum-arrange.gemini-cle");
     localStorage.setItem("rhum-arrange.gemini-modele", document.getElementById("gemini-modele").value);
+    localStorage.setItem("rhum-arrange.images-payantes", document.getElementById("images-payantes").checked ? "1" : "0");
+    sessionStorage.removeItem("rhum-arrange.ia-modeles");
     toast(cle ? "Clé enregistrée sur cet appareil" : "Clé effacée");
   });
   document.getElementById("gemini-effacer").addEventListener("click", () => {
@@ -616,7 +623,7 @@ function router() {
   const p = param ? decodeURIComponent(param) : null;
   window.scrollTo(0, 0);
   document.querySelectorAll("[data-onglet]").forEach(a => a.classList.toggle("actif",
-    a.dataset.onglet === (["bocaux", "bocal", "lancer"].includes(ecran) ? "bocaux" : ecran === "courses" ? "courses" : "recettes")));
+    a.dataset.onglet === (["bocaux", "bocal", "lancer", "stats"].includes(ecran) ? "bocaux" : ecran === "courses" ? "courses" : "recettes")));
   majBadge();
   if (ecran === "recette") return ecranRecette(p);
   if (ecran === "modifier") return ecranFormulaire(p);
@@ -627,6 +634,8 @@ function router() {
   if (ecran === "bocal") return ecranBocal(p);
   if (ecran === "courses") return ecranCourses();
   if (ecran === "partage") return ecranPartage(param);
+  if (ecran === "stats") return ecranStats();
+  if (ecran === "idees") return ecranIdees();
   ecranListe();
 }
 window.addEventListener("hashchange", router);

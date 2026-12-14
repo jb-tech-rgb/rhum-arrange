@@ -170,3 +170,23 @@ textarea { min-height: 90px; }
 .catalogue .aide { flex: 0 0 74px; text-align: right; }
 .etiquettes > * { min-width: 0; }
 .etiquette-partage { display: block; width: 100%; max-width: 420px; max-height: 280px; object-fit: contain; margin: 14px auto 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+
+/* ---- Statistiques ---- */
+.tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.tuile { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 14px; text-align: center; }
+.tuile .chiffre { font-family: var(--serif); font-size: 1.8rem; font-weight: 700; color: var(--accent-fonce); }
+.tuile .legende { color: var(--doux); font-size: .85rem; }
+.classement { list-style: none; padding: 0; margin: 0; }
+.classement li { padding: 8px 0; border-bottom: 1px solid var(--bord); }
+.classement li:last-child { border-bottom: 0; }
+.classement .droite { float: right; color: var(--doux); font-size: .9rem; }
+.classement .opt { color: var(--doux); font-size: .85rem; clear: both; }
+.barre-annee { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.barre-annee .an { width: 44px; font-weight: 600; }
+.barre-annee .piste { flex: 1; height: 12px; background: var(--tag); border-radius: 99px; overflow: hidden; }
+.barre-annee .piste span { display: block; height: 100%; background: var(--accent); }
+.barre-annee .val { width: 54px; text-align: right; color: var(--doux); font-size: .9rem; }
+.bouton-idees { display: block; text-align: center; margin-bottom: 10px; }
+.erreur { color: var(--danger) !important; }
+.carte.idee .meta { margin: 2px 0 4px; }
+#photo-bocal { max-height: 280px; width: auto; margin: 0 auto; }

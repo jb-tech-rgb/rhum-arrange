@@ -157,7 +157,7 @@ async function preparerPourGemini(r, format) {
 }
 
 function blocGeneration(r) {
-  const aCle = !!localStorage.getItem("rhum-arrange.gemini-cle");
+  const aCle = !!localStorage.getItem("rhum-arrange.gemini-cle") && localStorage.getItem("rhum-arrange.images-payantes") === "1";
   return `
     <details class="bloc generation" style="margin-top:10px">
       <summary><strong>✨ Créer les étiquettes avec Gemini</strong></summary>

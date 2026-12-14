@@ -122,7 +122,10 @@ const Sync = (() => {
   function clesImages() {
     const s = new Set();
     donnees.recettes.forEach(r => Object.values(r.etiquettes || {}).forEach(k => { if (k && !estFichierEtiquette(k)) s.add(k); }));
-    donnees.macerations.forEach(b => (b.journal || []).forEach(j => j.photoId && s.add(j.photoId)));
+    donnees.macerations.forEach(b => {
+      if (b.photoId) s.add(b.photoId);
+      (b.journal || []).forEach(j => j.photoId && s.add(j.photoId));
+    });
     return [...s];
   }
   async function synchroniserImages() {
@@ -169,6 +172,6 @@ const Sync = (() => {
 
   return {
     demarrer, changementLocal, synchroniser, connexion, deconnexion, configure,
-    get session() { return session; }, get etat() { return etat; }, config
+    get session() { return session; }, get etat() { return etat; }, get client() { return client; }, config
   };
 })();
